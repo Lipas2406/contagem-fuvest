@@ -1,0 +1,639 @@
+<title>Contagem Fuvest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fuvest">
+<meta name="theme-color" content="#16323C">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icone-192.png">
+
+<style>
+  /* ───────────────────────────────────────────────────────────
+     Mesma identidade do cronograma: vidraria de laboratório e o
+     magenta da fenolftaleína no ponto de viragem. Aqui, porém, a
+     tipografia é do sistema: é um app de uso diário no celular, e
+     esperar fonte da rede toda manhã é atrito sem retorno.
+     ─────────────────────────────────────────────────────────── */
+  :root {
+    --ground:      #F2F5F4;
+    --superficie:  #FFFFFF;
+    --superficie-2:#E7EEEC;
+    --tinta:       #16323C;
+    --tinta-suave: #4A5F67;
+    --neutro:      #7A8B90;
+    --borda:       #D8E2E1;
+    --accent:      #A82657;
+    --accent-fraco:#F7E7ED;
+    --meta:        #1B7059;
+    --meta-fraco:  #DEEFE9;
+    --perigo:      #B3341C;
+    --perigo-fraco:#FAE6E1;
+    --sombra: 0 1px 2px rgba(22,50,60,.06), 0 1px 8px rgba(22,50,60,.04);
+    --r: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0C1416;
+      --superficie:  #152226;
+      --superficie-2:#1C2E33;
+      --tinta:       #E9EFEE;
+      --tinta-suave: #AEC1C3;
+      --neutro:      #82959A;
+      --borda:       #26383D;
+      --accent:      #EC85AC;
+      --accent-fraco:#331F29;
+      --meta:        #5FC7A6;
+      --meta-fraco:  #14302A;
+      --perigo:      #F0836A;
+      --perigo-fraco:#331A15;
+      --sombra: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #0C1416;
+    --superficie:  #152226;
+    --superficie-2:#1C2E33;
+    --tinta:       #E9EFEE;
+    --tinta-suave: #AEC1C3;
+    --neutro:      #82959A;
+    --borda:       #26383D;
+    --accent:      #EC85AC;
+    --accent-fraco:#331F29;
+    --meta:        #5FC7A6;
+    --meta-fraco:  #14302A;
+    --perigo:      #F0836A;
+    --perigo-fraco:#331A15;
+    --sombra: none;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--tinta);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    padding: env(safe-area-inset-top) 0 calc(2.5rem + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 30rem; margin: 0 auto; padding: 0 1rem; display: grid; gap: 0.85rem; }
+
+  /* ── Topo: o relógio da coisa toda ── */
+  .topo {
+    padding: 1.5rem 0 0.35rem;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  }
+  .contagem { display: flex; align-items: baseline; gap: 0.5rem; }
+  .contagem b {
+    font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .contagem span { font-size: 0.875rem; color: var(--neutro); }
+  .fase {
+    font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-fraco);
+    padding: 0.3rem 0.55rem; border-radius: 999px; white-space: nowrap;
+  }
+
+  .cartao {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--r);
+    padding: 1rem;
+    box-shadow: var(--sombra);
+  }
+  .cartao > h2 {
+    font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--neutro); margin: 0 0 0.75rem;
+    display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  }
+  .cartao > h2 em { font-style: normal; color: var(--tinta-suave); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 0.8125rem; }
+
+  /* ── Hoje: os blocos que ela marca ── */
+  .item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.8rem 0.15rem;
+    border-bottom: 1px solid var(--borda);
+    cursor: pointer; user-select: none;
+  }
+  .item:last-child { border-bottom: none; padding-bottom: 0.15rem; }
+  .caixa {
+    flex: 0 0 1.6rem; height: 1.6rem;
+    border: 2px solid var(--borda); border-radius: 7px;
+    display: grid; place-items: center;
+    transition: background .15s, border-color .15s;
+  }
+  .caixa svg { width: 1rem; height: 1rem; stroke: #fff; stroke-width: 3.2; fill: none; opacity: 0; transition: opacity .15s; }
+  .item.feito .caixa { background: var(--meta); border-color: var(--meta); }
+  .item.feito .caixa svg { opacity: 1; }
+  .item .texto { flex: 1; min-width: 0; }
+  .item .titulo { font-weight: 600; font-size: 0.9375rem; }
+  .item.feito .titulo { color: var(--neutro); text-decoration: line-through; }
+  .item .sub { font-size: 0.75rem; color: var(--neutro); }
+  .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .descanso { text-align: center; padding: 0.5rem 0 0.15rem; color: var(--neutro); font-size: 0.875rem; }
+
+  /* ── Contadores de questão ── */
+  .contador { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.15rem; border-bottom: 1px solid var(--borda); gap: 0.75rem; }
+  .contador:last-child { border-bottom: none; }
+  .contador .texto { flex: 1; min-width: 0; }
+  .contador .titulo { font-weight: 600; font-size: 0.9375rem; }
+  .contador .sub { font-size: 0.75rem; color: var(--neutro); }
+  .botoes { display: flex; align-items: center; gap: 0.35rem; }
+  .botoes button {
+    width: 2.1rem; height: 2.1rem; border-radius: 8px;
+    border: 1px solid var(--borda); background: var(--superficie-2);
+    color: var(--tinta); font-size: 1.1rem; font-weight: 600; line-height: 1;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .botoes button:active { transform: scale(.94); }
+  .botoes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .botoes .valor { min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.9375rem; }
+
+  /* ── Barras de meta ── */
+  .meta-linha { padding: 0.6rem 0; border-bottom: 1px solid var(--borda); }
+  .meta-linha:last-child { border-bottom: none; padding-bottom: 0; }
+  .meta-topo { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.875rem; margin-bottom: 0.35rem; gap: 0.5rem; }
+  .meta-topo b { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .barra { height: 7px; background: var(--superficie-2); border-radius: 99px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
+  .barra i.completa { background: var(--meta); }
+
+  /* ── Dívida: a consequência de não fechar a semana ── */
+  .divida { background: var(--perigo-fraco); border-color: var(--perigo); }
+  .divida h2 { color: var(--perigo); }
+  .divida .valor-grande {
+    font-size: 2.25rem; font-weight: 800; color: var(--perigo);
+    font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.03em;
+  }
+  .divida p { font-size: 0.8125rem; color: var(--tinta-suave); margin: 0.5rem 0 0; }
+  .divida .penalidade-ativa {
+    margin-top: 0.75rem; padding: 0.7rem 0.8rem;
+    background: var(--superficie); border-radius: 9px;
+    font-size: 0.875rem; border: 1px solid var(--perigo);
+  }
+  .divida button.quitar {
+    margin-top: 0.85rem; width: 100%; padding: 0.7rem;
+    border: 1px solid var(--perigo); background: transparent; color: var(--perigo);
+    border-radius: 9px; font-weight: 600; font-size: 0.875rem; cursor: pointer;
+  }
+
+  .elogio { background: var(--meta-fraco); border-color: var(--meta); }
+  .elogio h2 { color: var(--meta); }
+  .elogio p { margin: 0; font-size: 0.9375rem; color: var(--tinta-suave); }
+  .elogio strong { color: var(--tinta); }
+
+  /* ── Livros ── */
+  .livro { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.15rem; border-bottom: 1px solid var(--borda); cursor: pointer; }
+  .livro:last-child { border-bottom: none; }
+  .selo {
+    flex: 0 0 1.5rem; height: 1.5rem; border-radius: 50%;
+    border: 2px solid var(--borda); display: grid; place-items: center;
+    font-size: 0.6875rem; font-weight: 700; color: var(--neutro);
+  }
+  .livro[data-e="1"] .selo { border-color: var(--accent); color: var(--accent); }
+  .livro[data-e="2"] .selo { background: var(--meta); border-color: var(--meta); color: #fff; }
+  .livro .nome { flex: 1; font-size: 0.875rem; font-style: italic; min-width: 0; }
+  .livro[data-e="2"] .nome { color: var(--neutro); }
+  .livro .autora { font-size: 0.6875rem; color: var(--neutro); font-style: normal; display: block; }
+
+  /* ── Penalidade combinada ── */
+  textarea {
+    width: 100%; min-height: 4.5rem; resize: vertical;
+    border: 1px solid var(--borda); border-radius: 9px;
+    background: var(--ground); color: var(--tinta);
+    padding: 0.7rem; font: inherit; font-size: 0.875rem;
+  }
+  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .dica { font-size: 0.75rem; color: var(--neutro); margin: 0.5rem 0 0; }
+
+  .semana-fita { display: flex; gap: 0.3rem; margin-bottom: 0.85rem; }
+  .semana-fita div {
+    flex: 1; text-align: center; padding: 0.4rem 0.1rem; border-radius: 8px;
+    font-size: 0.625rem; font-weight: 700; letter-spacing: 0.04em;
+    background: var(--superficie-2); color: var(--neutro);
+  }
+  .semana-fita div.hoje { background: var(--accent); color: #fff; }
+  .semana-fita div.ok { background: var(--meta); color: #fff; }
+  .semana-fita div.parcial { background: var(--accent-fraco); color: var(--accent); }
+
+  .rodape { font-size: 0.75rem; color: var(--neutro); padding: 0.5rem 0.25rem 0; }
+  .rodape b { color: var(--tinta-suave); }
+  .rodape a { color: var(--accent); }
+</style>
+
+<div class="app">
+
+  <header class="topo">
+    <div class="contagem">
+      <b id="dias">—</b>
+      <span>dias até<br>a 1ª fase</span>
+    </div>
+    <span class="fase" id="fase">carregando</span>
+  </header>
+
+  <section class="cartao" id="cartao-hoje">
+    <h2><span id="rotulo-hoje">Hoje</span> <em id="data-hoje"></em></h2>
+    <div class="semana-fita" id="fita"></div>
+    <div id="lista-hoje"></div>
+  </section>
+
+  <section class="cartao">
+    <h2>Contadores da semana</h2>
+    <div id="contadores"></div>
+  </section>
+
+  <section class="cartao">
+    <h2>Metas da semana <em id="rotulo-semana"></em></h2>
+    <div id="metas"></div>
+  </section>
+
+  <section class="cartao divida" id="cartao-divida" hidden>
+    <h2>Dívida acumulada</h2>
+    <div class="valor-grande"><span id="divida-num">0</span> blocos</div>
+    <p id="divida-texto"></p>
+    <div class="penalidade-ativa" id="penalidade-ativa" hidden></div>
+    <button class="quitar" id="btn-quitar">Paguei um bloco da dívida</button>
+  </section>
+
+  <section class="cartao elogio" id="cartao-elogio" hidden>
+    <h2>Semana passada</h2>
+    <p id="elogio-texto"></p>
+  </section>
+
+  <section class="cartao">
+    <h2>Os nove livros <em id="livros-contagem"></em></h2>
+    <div id="livros"></div>
+    <p class="dica">Toque uma vez para marcar que está lendo, duas para dizer que terminou e a ficha
+      está escrita.</p>
+  </section>
+
+  <section class="cartao">
+    <h2>A penalidade combinada</h2>
+    <textarea id="penalidade" placeholder="Escreva aqui o que acontece na semana em que a meta não for batida. Precisa ser algo que você sinta e que não atrapalhe o estudo."></textarea>
+    <p class="dica">Ela aparece em vermelho toda vez que a dívida abrir. Vale mais se for combinada
+      com alguém que cobre.</p>
+  </section>
+
+  <p class="rodape">
+    <b>Para instalar no celular:</b> no iPhone, abra no Safari, toque em Compartilhar e depois em
+    "Adicionar à Tela de Início". No Android, abra no Chrome, toque no menu e em "Adicionar à tela
+    inicial". Depois disso ele abre como aplicativo, sem barra de navegador.<br><br>
+    <b>As marcações ficam neste aparelho</b>, e em mais lugar nenhum. Trocar de celular ou limpar os
+    dados do navegador zera tudo.<br><br>
+    <b>Data da 1ª fase estimada em 31/10/2027</b>, pelo padrão dos anos anteriores.
+    <b>Confirme no edital</b> quando ele sair, e me avise que eu ajusto.
+  </p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ── A prova, as fases e o ciclo. Tudo o que o app "sabe" ──
+  // Data estimada pelo padrao dos anos anteriores: a 1a fase cai no ultimo
+  // domingo de outubro ou no primeiro de novembro. Confirmar no edital.
+  var PROVA = new Date(2027, 9, 31);
+
+  var FASES = [
+    { ate: new Date(2026, 8, 30),  nome: 'Fase 0 · Diagnóstico', objetivas: 40,  discursivas: 0,  paginas: 60 },
+    { ate: new Date(2027, 2, 31),  nome: 'Fase 1 · Fundação',    objetivas: 80,  discursivas: 5,  paginas: 60 },
+    { ate: new Date(2027, 7, 31),  nome: 'Fase 2 · Dissertativa',objetivas: 120, discursivas: 15, paginas: 60 },
+    { ate: new Date(2027, 9, 30),  nome: 'Fase 3 · Reta final',  objetivas: 150, discursivas: 10, paginas: 30 },
+    { ate: new Date(2027, 11, 31), nome: 'Fase 4 · 5 semanas',   objetivas: 60,  discursivas: 30, paginas: 0  }
+  ];
+
+  // O ciclo semanal do cronograma. Biologia e Quimica aparecem duas vezes,
+  // porque na 2a fase da Fuvest elas tem peso dobrado.
+  var CICLO = {
+    1: [{ id: 'seg-bio', t: 'Biologia', s: 'Bloco de 50 min' },       { id: 'seg-qui', t: 'Química', s: 'Bloco de 50 min' }],
+    2: [{ id: 'ter-fis1', t: 'Física, teoria', s: 'Bloco de 50 min' }, { id: 'ter-fis2', t: 'Física, exercício', s: 'Bloco de 50 min' }],
+    3: [{ id: 'qua-mat', t: 'Matemática', s: 'Bloco de 50 min' },      { id: 'qua-por', t: 'Português e literatura', s: 'Bloco de 50 min' }],
+    4: [{ id: 'qui-qui', t: 'Química', s: 'Bloco de 50 min' },         { id: 'qui-bio', t: 'Biologia', s: 'Bloco de 50 min' }],
+    5: [{ id: 'sex-red', t: 'Redação', s: 'Escrever uma, 60 min' },    { id: 'sex-hum', t: 'Humanas e Inglês', s: 'Questões comentadas' }],
+    6: [], 0: []
+  };
+
+  var DIARIO = [
+    { id: 'anki', t: 'Anki', s: '15 minutos, todo dia' },
+    { id: 'leitura', t: 'Leitura do livro da vez', s: '20 minutos, fora dos blocos' }
+  ];
+
+  var LIVROS = [
+    ['A visão das plantas', 'Djaimilia Pereira de Almeida'],
+    ['Canção para ninar menino grande', 'Conceição Evaristo'],
+    ['Balada de amor ao vento', 'Paulina Chiziane'],
+    ['João Miguel', 'Rachel de Queiroz'],
+    ['A paixão segundo G. H.', 'Clarice Lispector'],
+    ['Geografia', 'Sophia de Mello Breyner Andresen'],
+    ['Memórias de Martha', 'Julia Lopes de Almeida'],
+    ['Nebulosas', 'Narcisa Amália'],
+    ['Conselhos à minha filha', 'Nísia Floresta']
+  ];
+
+  var META_FIXOS = 10;    // os do ciclo: 2 por dia, de segunda a sexta
+  var META_LIVRES = 2;    // prova cronometrada, reforco, ou pagar divida
+  var META_BLOCOS = META_FIXOS + META_LIVRES;
+  // Sem nome de gente na chave: o repositorio que hospeda isto e PUBLICO,
+  // e o codigo nao precisa dizer de quem e o cronograma.
+  var CHAVE = 'contagem-fuvest-v1';
+
+  // ── Estado, guardado só neste aparelho ──
+  var D = { marcas: {}, contadores: {}, livros: {}, divida: 0, penalidade: '', apurada: null, ultimoElogio: null };
+  try {
+    var salvo = localStorage.getItem(CHAVE);
+    if (salvo) D = Object.assign(D, JSON.parse(salvo));
+  } catch (e) { /* aparelho com dados bloqueados: segue com o estado limpo */ }
+
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (e) {}
+  }
+
+  // ── Datas. Semana comeca na SEGUNDA, como o ciclo ──
+  function iso(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function segundaDa(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var desloca = (x.getDay() + 6) % 7;   // domingo = 6 dias depois da segunda
+    x.setDate(x.getDate() - desloca);
+    return x;
+  }
+  function diasEntre(a, b) {
+    return Math.round((b - a) / 86400000);
+  }
+  function faseDe(d) {
+    for (var i = 0; i < FASES.length; i++) if (d <= FASES[i].ate) return FASES[i];
+    return FASES[FASES.length - 1];
+  }
+
+  var hoje = new Date();
+  var hojeIso = iso(hoje);
+  var segunda = segundaDa(hoje);
+  var chaveSemana = iso(segunda);
+  var fase = faseDe(hoje);
+
+  // ── A APURACAO, que é o que dá dente ao plano ──
+  // Ao virar a semana, conta os blocos fechados. O que faltou vira DÍVIDA, e
+  // com acréscimo de metade: bloco não feito custa um e meio depois. Não é
+  // castigo por castigo, é o preço de empurrar com a barriga, e ele aparece
+  // na tela até ser pago.
+  function apurar() {
+    if (D.apurada === chaveSemana) return;
+
+    if (D.apurada) {
+      var ant = new Date(D.apurada + 'T00:00:00');
+      // Apura todas as semanas que passaram sem o app ser aberto.
+      while (iso(ant) !== chaveSemana) {
+        var feitos = 0;
+        for (var i = 0; i < 7; i++) {
+          var dia = new Date(ant.getFullYear(), ant.getMonth(), ant.getDate() + i);
+          var lista = CICLO[dia.getDay()] || [];
+          for (var j = 0; j < lista.length; j++) {
+            if (D.marcas[iso(dia) + '|' + lista[j].id]) feitos++;
+          }
+        }
+        var livresDaquela = (D.contadores[iso(ant)] && D.contadores[iso(ant)].livres) || 0;
+        var faltou = Math.max(0, META_BLOCOS - feitos - livresDaquela);
+        if (faltou > 0) {
+          D.divida = Math.round((D.divida + faltou * 1.5) * 10) / 10;
+          D.ultimoElogio = null;
+        } else {
+          D.ultimoElogio = iso(ant);
+          D.divida = Math.max(0, D.divida - 1);   // semana cheia abate um bloco
+        }
+        ant.setDate(ant.getDate() + 7);
+      }
+    }
+    D.apurada = chaveSemana;
+    salvar();
+  }
+
+  // ── Desenho ──
+  var el = function (id) { return document.getElementById(id); };
+  var CHECK = '<svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"></polyline></svg>';
+
+  function marcado(id, dia) { return !!D.marcas[(dia || hojeIso) + '|' + id]; }
+  function alternar(id) {
+    var k = hojeIso + '|' + id;
+    if (D.marcas[k]) delete D.marcas[k]; else D.marcas[k] = 1;
+    salvar(); desenhar();
+  }
+
+  function contador(nome) {
+    return (D.contadores[chaveSemana] && D.contadores[chaveSemana][nome]) || 0;
+  }
+  function somar(nome, quanto) {
+    if (!D.contadores[chaveSemana]) D.contadores[chaveSemana] = {};
+    var v = (D.contadores[chaveSemana][nome] || 0) + quanto;
+    D.contadores[chaveSemana][nome] = Math.max(0, v);
+    salvar(); desenhar();
+  }
+
+  // Soma os blocos do ciclo com os livres: a meta de 12 so fecha com os dois
+  // livres feitos, e e de proposito, porque e neles que mora a prova
+  // cronometrada e o pagamento da divida.
+  function blocosDaSemana() {
+    var feitos = contador('livres');
+    for (var i = 0; i < 7; i++) {
+      var dia = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + i);
+      var lista = CICLO[dia.getDay()] || [];
+      for (var j = 0; j < lista.length; j++) if (marcado(lista[j].id, iso(dia))) feitos++;
+    }
+    return feitos;
+  }
+  function ankiDaSemana() {
+    var n = 0;
+    for (var i = 0; i < 7; i++) {
+      var dia = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + i);
+      if (marcado('anki', iso(dia))) n++;
+    }
+    return n;
+  }
+
+  function desenhar() {
+    // Topo
+    var faltam = diasEntre(hoje, PROVA);
+    el('dias').textContent = faltam > 0 ? faltam : 0;
+    el('fase').textContent = fase.nome;
+
+    var nomesDia = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    el('rotulo-hoje').textContent = nomesDia[hoje.getDay()].charAt(0).toUpperCase() + nomesDia[hoje.getDay()].slice(1);
+    el('data-hoje').textContent = hoje.getDate() + ' de ' + meses[hoje.getMonth()];
+
+    // Fita da semana
+    var siglas = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+    var fita = '';
+    for (var i = 0; i < 7; i++) {
+      var dia = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + i);
+      var lista = CICLO[dia.getDay()] || [];
+      var n = 0;
+      for (var j = 0; j < lista.length; j++) if (marcado(lista[j].id, iso(dia))) n++;
+      var cls = '';
+      if (iso(dia) === hojeIso) cls = 'hoje';
+      else if (lista.length && n === lista.length) cls = 'ok';
+      else if (n > 0) cls = 'parcial';
+      fita += '<div class="' + cls + '">' + siglas[i] + '</div>';
+    }
+    el('fita').innerHTML = fita;
+
+    // Lista de hoje
+    var itens = (CICLO[hoje.getDay()] || []).concat(DIARIO);
+    var html = '';
+    if (!(CICLO[hoje.getDay()] || []).length) {
+      html += '<p class="descanso">Sem blocos hoje. O ciclo é de segunda a sexta, mas o Anki e a leitura continuam.</p>';
+    }
+    for (var k = 0; k < itens.length; k++) {
+      var it = itens[k];
+      html += '<div class="item' + (marcado(it.id) ? ' feito' : '') + '" data-id="' + it.id + '" role="checkbox" tabindex="0" aria-checked="' + marcado(it.id) + '">' +
+              '<span class="caixa">' + CHECK + '</span>' +
+              '<span class="texto"><span class="titulo">' + it.t + '</span><span class="sub">' + it.s + '</span></span>' +
+              '</div>';
+    }
+    el('lista-hoje').innerHTML = html;
+
+    // Contadores
+    var cs = [
+      { n: 'objetivas', t: 'Questões objetivas', s: 'corrigidas, inclusive as certas', passo: 5 },
+      { n: 'discursivas', t: 'Questões discursivas', s: 'escritas por inteiro', passo: 1 },
+      { n: 'redacao', t: 'Redações', s: 'escritas no papel, 60 min', passo: 1 },
+      { n: 'paginas', t: 'Páginas lidas', s: 'do livro da vez', passo: 10 },
+      { n: 'livres', t: 'Blocos livres', s: 'prova cronometrada, reforço ou dívida', passo: 1 }
+    ];
+    var hc = '';
+    for (var c = 0; c < cs.length; c++) {
+      hc += '<div class="contador">' +
+            '<span class="texto"><span class="titulo">' + cs[c].t + '</span><span class="sub">' + cs[c].s + '</span></span>' +
+            '<span class="botoes">' +
+            '<button data-menos="' + cs[c].n + '" data-passo="' + cs[c].passo + '" aria-label="Tirar de ' + cs[c].t + '">−</button>' +
+            '<span class="valor">' + contador(cs[c].n) + '</span>' +
+            '<button data-mais="' + cs[c].n + '" data-passo="' + cs[c].passo + '" aria-label="Somar em ' + cs[c].t + '">+</button>' +
+            '</span></div>';
+    }
+    el('contadores').innerHTML = hc;
+
+    // Metas
+    var fimSemana = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + 6);
+    el('rotulo-semana').textContent = segunda.getDate() + '/' + (segunda.getMonth() + 1) + ' a ' + fimSemana.getDate() + '/' + (fimSemana.getMonth() + 1);
+
+    var ms = [
+      { t: 'Blocos de 50 min (10 do ciclo + 2 livres)', v: blocosDaSemana(), m: META_BLOCOS },
+      { t: 'Questões objetivas', v: contador('objetivas'), m: fase.objetivas },
+      { t: 'Questões discursivas', v: contador('discursivas'), m: fase.discursivas },
+      { t: 'Redação', v: contador('redacao'), m: 1 },
+      { t: 'Páginas lidas', v: contador('paginas'), m: fase.paginas },
+      { t: 'Dias com Anki', v: ankiDaSemana(), m: 6 }
+    ];
+    var hm = '';
+    for (var m = 0; m < ms.length; m++) {
+      if (!ms[m].m) continue;
+      var pct = Math.min(100, Math.round(ms[m].v / ms[m].m * 100));
+      hm += '<div class="meta-linha"><div class="meta-topo"><span>' + ms[m].t + '</span>' +
+            '<b>' + ms[m].v + ' / ' + ms[m].m + '</b></div>' +
+            '<div class="barra"><i class="' + (pct >= 100 ? 'completa' : '') + '" style="width:' + pct + '%"></i></div></div>';
+    }
+    el('metas').innerHTML = hm;
+
+    // Dívida
+    var temDivida = D.divida > 0;
+    el('cartao-divida').hidden = !temDivida;
+    if (temDivida) {
+      el('divida-num').textContent = D.divida;
+      el('divida-texto').textContent = 'Bloco não fechado na semana volta valendo um e meio. ' +
+        'São ' + D.divida + ' bloco(s) a pagar além dos 12 desta semana, e a dívida só some quando for paga.';
+      var p = (D.penalidade || '').trim();
+      el('penalidade-ativa').hidden = !p;
+      if (p) el('penalidade-ativa').textContent = 'Penalidade combinada, valendo agora: ' + p;
+    }
+
+    // Elogio, que é o contrapeso: consequência tem que valer nos dois sentidos
+    var temElogio = !!D.ultimoElogio && !temDivida;
+    el('cartao-elogio').hidden = !temElogio;
+    if (temElogio) {
+      el('elogio-texto').innerHTML = '<strong>Doze de doze.</strong> Semana fechada inteira, sem dívida. ' +
+        'Foi assim que as 700 horas viram vaga.';
+    }
+
+    // Livros
+    var lidos = 0;
+    var hl = '';
+    for (var b = 0; b < LIVROS.length; b++) {
+      var e = D.livros[b] || 0;
+      if (e === 2) lidos++;
+      var selo = e === 2 ? '✓' : (e === 1 ? '·' : (b + 1));
+      hl += '<div class="livro" data-livro="' + b + '" data-e="' + e + '" role="button" tabindex="0">' +
+            '<span class="selo">' + selo + '</span>' +
+            '<span class="nome">' + LIVROS[b][0] + '<span class="autora">' + LIVROS[b][1] + '</span></span>' +
+            '</div>';
+    }
+    el('livros').innerHTML = hl;
+    el('livros-contagem').textContent = lidos + ' de 9 com ficha';
+  }
+
+  // ── Eventos ──
+  el('lista-hoje').addEventListener('click', function (ev) {
+    var it = ev.target.closest('.item');
+    if (it) alternar(it.dataset.id);
+  });
+  el('lista-hoje').addEventListener('keydown', function (ev) {
+    var it = ev.target.closest('.item');
+    if (it && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); alternar(it.dataset.id); }
+  });
+
+  el('contadores').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    var passo = parseInt(b.dataset.passo, 10) || 1;
+    if (b.dataset.mais) somar(b.dataset.mais, passo);
+    if (b.dataset.menos) somar(b.dataset.menos, -passo);
+  });
+
+  el('livros').addEventListener('click', function (ev) {
+    var l = ev.target.closest('.livro');
+    if (!l) return;
+    var i = l.dataset.livro;
+    D.livros[i] = ((D.livros[i] || 0) + 1) % 3;
+    salvar(); desenhar();
+  });
+
+  el('btn-quitar').addEventListener('click', function () {
+    D.divida = Math.max(0, Math.round((D.divida - 1) * 10) / 10);
+    salvar(); desenhar();
+  });
+
+  var ta = el('penalidade');
+  ta.value = D.penalidade || '';
+  ta.addEventListener('input', function () { D.penalidade = ta.value; salvar(); });
+  ta.addEventListener('blur', desenhar);
+
+  // ── O que faz o app abrir sem internet ──
+  // So funciona na versao HOSPEDADA (o artifact nao serve arquivo solto).
+  // Dentro de try porque em file:// e em contexto sem HTTPS isto lanca, e o
+  // app tem que abrir do mesmo jeito.
+  try {
+    if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    }
+  } catch (e) {}
+
+  apurar();
+  desenhar();
+
+  // O app fica aberto na tela inicial por dias. Sem isto, ele mostraria
+  // "segunda" numa quarta-feira, e a marcação cairia no dia errado.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    var agora = new Date();
+    if (iso(agora) === hojeIso) return;
+    hoje = agora; hojeIso = iso(hoje);
+    segunda = segundaDa(hoje); chaveSemana = iso(segunda);
+    fase = faseDe(hoje);
+    apurar(); desenhar();
+  });
+})();
+</script>
