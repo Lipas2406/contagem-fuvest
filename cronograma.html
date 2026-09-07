@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuvest em 700 Horas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  /* ───────────────────────────────────────────────────────────
+     Paleta tirada do mundo dela: vidraria de laboratório e o
+     magenta da fenolftaleína no ponto de viragem da titulação.
+     O neutro puxa para o petróleo, nunca cinza de fábrica.
+     ─────────────────────────────────────────────────────────── */
+  :root {
+    --ground:      #F6F8F7;
+    --superficie:  #FFFFFF;
+    --superficie-2:#EDF2F1;
+    --tinta:       #16323C;
+    --tinta-suave: #4A5F67;
+    --neutro:      #7A8B90;
+    --borda:       #D8E2E1;
+    --borda-forte: #B9C9C7;
+    --accent:      #A82657;
+    --accent-fraco:#F5E4EB;
+    --meta:        #1F6F5C;
+    --meta-fraco:  #E0EFEA;
+    --alerta:      #9A5B12;
+    --alerta-fraco:#F7EBDC;
+    --coluna: 43rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0E1719;
+      --superficie:  #162327;
+      --superficie-2:#1D2E33;
+      --tinta:       #E6EDEC;
+      --tinta-suave: #AFC2C4;
+      --neutro:      #85989C;
+      --borda:       #2A3D42;
+      --borda-forte: #3C5157;
+      --accent:      #E87BA6;
+      --accent-fraco:#33202A;
+      --meta:        #63C4A8;
+      --meta-fraco:  #172E2A;
+      --alerta:      #D9A05B;
+      --alerta-fraco:#2C2519;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0E1719;
+    --superficie:  #162327;
+    --superficie-2:#1D2E33;
+    --tinta:       #E6EDEC;
+    --tinta-suave: #AFC2C4;
+    --neutro:      #85989C;
+    --borda:       #2A3D42;
+    --borda-forte: #3C5157;
+    --accent:      #E87BA6;
+    --accent-fraco:#33202A;
+    --meta:        #63C4A8;
+    --meta-fraco:  #172E2A;
+    --alerta:      #D9A05B;
+    --alerta-fraco:#2C2519;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--tinta);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 1.25rem 5rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .folha { max-width: var(--coluna); margin: 0 auto; }
+
+  .capa { padding: 3.5rem 0 2rem; border-bottom: 2px solid var(--tinta); }
+  .etiqueta {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.6875rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--neutro); margin: 0 0 1.25rem;
+  }
+  h1 {
+    font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.25rem, 8vw, 3.5rem);
+    line-height: 1.02; letter-spacing: -0.025em;
+    text-wrap: balance; margin: 0 0 1rem;
+  }
+  .subtitulo { font-size: 1.125rem; color: var(--tinta-suave); margin: 0; max-width: 34rem; }
+
+  section { padding-top: 3.25rem; }
+  h2 {
+    font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.375rem, 4.2vw, 1.75rem);
+    line-height: 1.15; letter-spacing: -0.015em;
+    text-wrap: balance; margin: 0 0 0.5rem;
+  }
+  h3 {
+    font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 600; font-size: 1.0625rem;
+    letter-spacing: -0.005em; margin: 0 0 0.35rem;
+  }
+  .chapeu {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.6875rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 0.75rem;
+  }
+  p { margin: 0 0 1rem; }
+  p:last-child { margin-bottom: 0; }
+  strong { font-weight: 600; }
+  em { font-style: italic; color: var(--tinta-suave); }
+  ul, ol { padding-left: 1.15rem; }
+  li + li { margin-top: 0.4rem; }
+
+  /* ── Estrutura da prova: o dado que manda ── */
+  .conta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 1px; background: var(--borda);
+    border: 1px solid var(--borda); margin: 1.75rem 0;
+  }
+  .conta div { background: var(--superficie); padding: 1.125rem 1rem; }
+  .conta dt {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.6875rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--neutro); margin-bottom: 0.4rem;
+  }
+  .conta dd {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 700; font-size: 1.75rem; line-height: 1;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 0;
+  }
+  .conta .destaque dd { color: var(--accent); }
+
+  .nota {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-fraco);
+    padding: 1rem 1.125rem; margin: 1.5rem 0;
+  }
+  .nota.favor { border-left-color: var(--meta); background: var(--meta-fraco); }
+  .nota.cuidado { border-left-color: var(--alerta); background: var(--alerta-fraco); }
+  .nota p { font-size: 1rem; }
+
+  .decisoes { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1.5rem; }
+  .decisoes > li { display: grid; grid-template-columns: 2rem 1fr; gap: 0.9rem; align-items: start; }
+  .marca {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.75rem; font-weight: 600; color: var(--accent);
+    border: 1px solid var(--borda-forte); border-radius: 50%;
+    width: 2rem; height: 2rem; display: grid; place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .decisoes p { font-size: 1rem; margin: 0; color: var(--tinta-suave); }
+  .decisoes strong { color: var(--tinta); }
+
+  .rolagem { overflow-x: auto; margin: 1.5rem 0; border: 1px solid var(--borda); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; min-width: 20rem; }
+  th, td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--borda); }
+  thead th {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--neutro);
+    background: var(--superficie-2); white-space: nowrap;
+  }
+  tbody tr { background: var(--superficie); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap;
+  }
+  td.num b { color: var(--accent); font-weight: 600; }
+  .dia { font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; white-space: nowrap; }
+  .peso { color: var(--accent); font-weight: 600; }
+  td.obra { font-style: italic; }
+
+  .fases {
+    margin: 1.75rem 0 0; padding: 0 0 0 1.5rem; list-style: none;
+    border-left: 1px solid var(--borda-forte); display: grid; gap: 2rem;
+  }
+  .fases > li { position: relative; }
+  .fases > li::before {
+    content: ""; position: absolute; left: -1.9rem; top: 0.45rem;
+    width: 9px; height: 9px; background: var(--accent); border-radius: 50%;
+  }
+  .fases > li.final::before { background: var(--meta); }
+  .quando {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--neutro); display: block; margin-bottom: 0.2rem;
+  }
+  .fases p { font-size: 1rem; color: var(--tinta-suave); margin: 0.4rem 0 0; }
+  .fases ul { margin: 0.6rem 0 0; font-size: 1rem; color: var(--tinta-suave); }
+  .fases strong { color: var(--tinta); }
+
+  .tarefas { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.5rem; }
+  .tarefas li { background: var(--superficie); border: 1px solid var(--borda); padding: 0.85rem 1rem; }
+  .tarefas label { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start; cursor: pointer; }
+  .tarefas input { margin-top: 0.35rem; width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
+  .tarefas input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tarefas span { font-size: 1rem; }
+  .tarefas input:checked + span { color: var(--neutro); text-decoration: line-through; }
+
+  .rodape {
+    margin-top: 4rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--borda);
+    font-size: 0.875rem; color: var(--neutro);
+  }
+  .rodape a { color: var(--accent); }
+  .rodape strong { color: var(--tinta-suave); }
+
+  @media (max-width: 30rem) {
+    body { font-size: 1rem; padding: 0 1rem 4rem; }
+    .conta dd { font-size: 1.5rem; }
+    .decisoes > li { grid-template-columns: 1.6rem 1fr; gap: 0.7rem; }
+    .marca { width: 1.6rem; height: 1.6rem; font-size: 0.6875rem; }
+  }
+</style>
+
+
+</head>
+<body>
+<div class="folha">
+
+  <header class="capa">
+    <p class="etiqueta">Vitória · Fuvest Medicina · 1ª fase em outubro de 2027</p>
+    <h1>Fuvest em 700 horas</h1>
+    <p class="subtitulo">Duas horas por dia, sem fim de semana livre, com a Farmácia rodando ao lado.
+      E, diferente de qualquer plano de ENEM, com Química e Biologia no centro, porque na Fuvest
+      elas valem o dobro.</p>
+  </header>
+
+  <section>
+    <p class="chapeu">Antes de tudo</p>
+    <h2>Confirme o ano, porque o nome engana</h2>
+    <div class="nota cuidado">
+      <p><strong>"Fuvest 2027" quer dizer entrar em 2027, e a prova é em novembro de 2026</strong>,
+        ou seja, daqui a oito semanas. Este plano é para a <strong>Fuvest 2028</strong>, com a 1ª fase
+        por volta do fim de outubro de 2027. Se a ideia for prestar já neste novembro, o plano é
+        outro e precisa ser refeito.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="chapeu">Como a prova é montada</p>
+    <h2>Duas fases, e a segunda vale o dobro</h2>
+
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Etapa</th><th>O que cai</th><th>Vale</th></tr></thead>
+        <tbody>
+          <tr><td class="dia">1ª fase</td><td>80 questões de múltipla escolha, 5 h, todas as matérias</td><td class="num">100</td></tr>
+          <tr><td class="dia">2ª fase, dia 1</td><td>10 questões <b>discursivas</b> de Português e a redação</td><td class="num">100</td></tr>
+          <tr><td class="dia">2ª fase, dia 2</td><td>12 questões <b>discursivas</b>: Biologia, Química e Física</td><td class="num">100</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ol class="decisoes">
+      <li>
+        <span class="marca">1</span>
+        <div>
+          <h3>A nota final é 1ª fase peso 1, 2ª fase peso 2</h3>
+          <p>Dois terços da nota saem da etapa <strong>dissertativa</strong>. Treinar só múltipla
+            escolha prepara para um terço da prova.</p>
+        </div>
+      </li>
+      <li>
+        <span class="marca">2</span>
+        <div>
+          <h3>Em Medicina, Biologia e Química têm peso dobrado na 2ª fase</h3>
+          <p>Junte com a regra acima e o resultado é direto: <strong>Biologia e Química são a maior
+            fatia isolada da sua nota final.</strong> Elas não são a economia do plano, são a
+            prioridade dele.</p>
+        </div>
+      </li>
+      <li>
+        <span class="marca">3</span>
+        <div>
+          <h3>A 1ª fase elimina, e o corte de Medicina fica perto de 80 em 100</h3>
+          <p>Menos de 24 acertos elimina qualquer pessoa, mas isso é o piso de todo mundo. Para
+            Medicina, o histórico pede <strong>cerca de 64 acertos em 80</strong> só para chegar à
+            segunda fase.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="nota favor">
+      <p><strong>É por isso que Química e Biologia ficam, e ficam no centro.</strong> A primeira
+        versão deste plano tratava as duas como manutenção. Isso vale para o ENEM e está errado para
+        a Fuvest. Você tinha razão, e o peso dobrado é a prova.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="chapeu">A conta</p>
+    <h2>Duas frentes ao mesmo tempo</h2>
+
+    <dl class="conta">
+      <div><dt>Por dia</dt><dd>2 a 3 h</dd></div>
+      <div><dt>Por semana</dt><dd>12 h</dd></div>
+      <div><dt>Até a 1ª fase</dt><dd>59 sem</dd></div>
+      <div class="destaque"><dt>Total real</dt><dd>~700 h</dd></div>
+    </dl>
+
+    <p>A Fuvest exige <strong>duas coisas diferentes ao mesmo tempo</strong>, e é isso que a torna
+      difícil de planejar:</p>
+
+    <ul>
+      <li><strong>Amplitude</strong> para a 1ª fase: 80 questões de tudo, incluindo História,
+        Geografia, Inglês e Artes. Não dá para zerar humanas, porque cada questão vale igual.</li>
+      <li><strong>Profundidade dissertativa</strong> para a 2ª: escrever resposta de Biologia e
+        Química com raciocínio, cálculo mostrado e texto correto.</li>
+    </ul>
+
+    <p><strong>Quem só treina amplitude não passa da segunda fase. Quem só treina profundidade não
+      chega nela.</strong></p>
+  </section>
+
+  <section>
+    <p class="chapeu">O ciclo</p>
+    <h2>Doze blocos de cinquenta minutos por semana</h2>
+
+    <p><strong>O bloco é a unidade, não o horário.</strong> Se a terça sumiu, o bloco vai para a
+      quarta. O compromisso é fechar os doze até domingo.</p>
+
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Dia</th><th>Bloco 1</th><th>Bloco 2</th><th>15 min</th></tr></thead>
+        <tbody>
+          <tr><td class="dia">Segunda</td><td class="peso">Biologia</td><td class="peso">Química</td><td>Anki</td></tr>
+          <tr><td class="dia">Terça</td><td>Física, teoria</td><td>Física, exercício</td><td>Anki</td></tr>
+          <tr><td class="dia">Quarta</td><td>Matemática</td><td>Português e literatura</td><td>Anki</td></tr>
+          <tr><td class="dia">Quinta</td><td class="peso">Química</td><td class="peso">Biologia</td><td>Anki</td></tr>
+          <tr><td class="dia">Sexta</td><td>Redação</td><td>Humanas e Inglês, questões</td><td>Anki</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Biologia e Química somam um terço dos blocos</strong>, que é o que o peso da prova
+      manda. Elas aparecem duas vezes por semana, do começo ao fim, e nunca menos que isso.</p>
+
+    <p><strong>Leitura do livro da vez: 20 minutos por dia, fora dos blocos.</strong> Antes de dormir,
+      no transporte, na fila. É o único item que não disputa bloco, porque se disputar, perde sempre.</p>
+
+    <div class="nota">
+      <p><strong>A regra do dia ruim:</strong> dia que não sai, sai o Anki. Quinze minutos mantêm a
+        corrente viva. Zerar um dia inteiro é o começo de zerar a semana.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="chapeu">A virada que ninguém faz</p>
+    <h2>Metade das questões passa a ser escrita</h2>
+
+    <p>A partir de abril de 2027, <strong>metade das questões de Biologia, Química e Física deixa de
+      ser múltipla escolha</strong>. Passa a ser questão discursiva das provas antigas da 2ª fase,
+      escrita por inteiro e comparada com a resolução oficial.</p>
+
+    <p>Marcar alternativa a vida toda e descobrir na hora que a prova pede raciocínio no papel é o
+      erro mais caro que se comete na Fuvest. <strong>E é o que separa quem passa na primeira fase de
+      quem entra.</strong></p>
+  </section>
+
+  <section>
+    <p class="chapeu">O que medir</p>
+    <h2>Metas de número, não de sensação</h2>
+
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Por semana</th><th>Fase 1</th><th>Fase 2 +</th></tr></thead>
+        <tbody>
+          <tr><td>Blocos de 50 min</td><td class="num"><b>12</b></td><td class="num">12</td></tr>
+          <tr><td>Questões objetivas</td><td class="num"><b>80</b></td><td class="num">120</td></tr>
+          <tr><td>Questões <b>discursivas escritas</b></td><td class="num"><b>5</b></td><td class="num">15</td></tr>
+          <tr><td>Redação</td><td class="num"><b>1</b></td><td class="num">1 a 2</td></tr>
+          <tr><td>Páginas do livro da vez</td><td class="num"><b>60</b></td><td class="num">60</td></tr>
+          <tr><td>Dias com Anki</td><td class="num"><b>6</b>/7</td><td class="num">6/7</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Semana isenta: uma por mês.</strong> Prova na Santa Casa, viagem, doença. Avisada
+      antes, não conta contra. Duas no mesmo mês é sinal de que o plano está grande demais, e aí se
+      corta a meta, não se finge que deu.</p>
+  </section>
+
+  <section>
+    <p class="chapeu">O caminho</p>
+    <h2>Cinco fases, e a última é a mais valiosa</h2>
+
+    <ol class="fases">
+      <li>
+        <span class="quando">Setembro de 2026 · 3 semanas</span>
+        <h3>Fase 0 — Diagnóstico e primeiros livros</h3>
+        <ul>
+          <li>Uma prova antiga da 1ª fase, cronometrada e inteira. <strong>A nota não importa</strong>,
+            o erro <strong>por tema</strong> importa.</li>
+          <li><strong>Ler o edital</strong> e anotar a distribuição das 80 questões por matéria. O
+            formato mudou, então isso se confere na fonte.</li>
+          <li>Conseguir os nove livros e começar o primeiro no mesmo dia.</li>
+          <li>Montar o Anki e o caderno de erros, alimentados só por erro.</li>
+        </ul>
+      </li>
+
+      <li>
+        <span class="quando">Outubro de 2026 a março de 2027 · 24 semanas</span>
+        <h3>Fase 1 — Fundação e amplitude</h3>
+        <ul>
+          <li>Cobrir o programa da 1ª fase, com <strong>Física e Matemática levando a atenção
+            nova</strong>.</li>
+          <li><strong>Biologia e Química em manutenção ativa</strong>: os quatro blocos semanais,
+            revisando o que a faculdade cobre e cobrindo o que ela não cobre, como ecologia, botânica
+            e evolução.</li>
+          <li>Redação semanal no modelo Fuvest, desde a primeira semana.</li>
+          <li><strong>Quatro livros lidos</strong> até março.</li>
+        </ul>
+        <p><strong>Meta:</strong> 60% numa prova antiga da 1ª fase.</p>
+      </li>
+
+      <li>
+        <span class="quando">Abril a agosto de 2027 · 20 semanas</span>
+        <h3>Fase 2 — A virada dissertativa</h3>
+        <ul>
+          <li>Metade das questões de Bio, Química e Física vira discursiva.</li>
+          <li>Volume da 1ª fase sobe para 120 questões por semana.</li>
+          <li>Uma prova antiga completa por mês, cronometrada.</li>
+          <li><strong>Os nove livros terminados até agosto</strong>, com ficha de cada um.</li>
+        </ul>
+        <p><strong>Meta:</strong> 75% na 1ª fase e resposta discursiva completa sem consultar.</p>
+      </li>
+
+      <li>
+        <span class="quando">Setembro e outubro de 2027 · 9 semanas</span>
+        <h3>Fase 3 — Reta final da 1ª fase</h3>
+        <p>Foco total no que elimina. A 2ª fase não adianta nada para quem não passa da primeira.</p>
+        <ul>
+          <li>Simulado da 1ª fase por quinzena, no mesmo horário da prova real.</li>
+          <li>Revisão pelo caderno de erros, <strong>e nada de conteúdo novo</strong>.</li>
+          <li>Humanas e Inglês sobem temporariamente: na 1ª fase valem igual e subir custa pouco.</li>
+          <li>Na última semana, o volume cai pela metade.</li>
+        </ul>
+      </li>
+
+      <li class="final">
+        <span class="quando">Novembro e dezembro de 2027 · 5 semanas</span>
+        <h3>Fase 4 — As cinco semanas de ouro</h3>
+        <p>Entre a 1ª e a 2ª fase. <strong>É a janela mais valiosa do ano inteiro</strong>, e quase
+          todo mundo chega nela sem plano.</p>
+        <ul>
+          <li>Tudo dissertativo, todos os dias. Biologia e Química primeiro, Física logo atrás.</li>
+          <li>Português dissertativo e redação a cada dois dias.</li>
+          <li><strong>Reler as fichas dos nove livros</strong>, e não os livros.</li>
+          <li>Provas antigas do dia 2, resolvidas por inteiro e no tempo.</li>
+        </ul>
+        <p><strong>Este material se separa antes, na Fase 2.</strong> Chegar aqui sem as provas
+          antigas organizadas é perder uma das cinco semanas só arrumando pasta.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="chapeu">O item mais subestimado da Fuvest</p>
+    <h2>Os nove livros começam agora</h2>
+
+    <p>A Fuvest cobra leitura obrigatória, e isso <strong>não se resolve em três meses</strong>. Um
+      livro a cada seis semanas, com ficha escrita ao terminar.</p>
+
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>#</th><th>Obra</th><th>Autora</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="obra">Conselhos à minha filha</td><td>Nísia Floresta</td></tr>
+          <tr><td class="num">2</td><td class="obra">Nebulosas</td><td>Narcisa Amália</td></tr>
+          <tr><td class="num">3</td><td class="obra">Memórias de Martha</td><td>Julia Lopes de Almeida</td></tr>
+          <tr><td class="num">4</td><td class="obra">João Miguel</td><td>Rachel de Queiroz</td></tr>
+          <tr><td class="num">5</td><td class="obra">A paixão segundo G. H.</td><td>Clarice Lispector</td></tr>
+          <tr><td class="num">6</td><td class="obra">Geografia</td><td>Sophia de Mello Breyner Andresen</td></tr>
+          <tr><td class="num">7</td><td class="obra">Balada de amor ao vento</td><td>Paulina Chiziane</td></tr>
+          <tr><td class="num">8</td><td class="obra">Canção para ninar menino grande</td><td>Conceição Evaristo</td></tr>
+          <tr><td class="num">9</td><td class="obra">A visão das plantas</td><td>Djaimilia Pereira de Almeida</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Ordem sugerida:</strong> começar pelos curtos e modernos, <em>A visão das plantas</em> e
+      <em>Canção para ninar menino grande</em>, para criar o hábito. Deixar <em>A paixão segundo
+      G. H.</em> para o meio do caminho, quando a leitura já estiver azeitada, e
+      <strong>nunca por último</strong>.</p>
+
+    <p><strong>A ficha de cada livro tem cinco linhas:</strong> enredo em três frases, narrador e
+      ponto de vista, dois temas centrais, o trecho que resume a obra, e como ela conversa com as
+      outras da lista. É a ficha que se relê em novembro de 2027, não o livro.</p>
+
+    <div class="nota cuidado">
+      <p><strong>Confira a lista no site da Fuvest antes de comprar.</strong> Esta é a de 2028, e
+        listas desatualizadas circulam bastante: duas obras mudaram em relação a 2027.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="chapeu">A vantagem que quase ninguém tem</p>
+    <h2>A Farmácia rende mais na Fuvest que no ENEM</h2>
+
+    <p>A 2ª fase pede <strong>mecanismo e raciocínio escrito</strong>, não alternativa marcada. É
+      exatamente o tipo de resposta que a faculdade já treina.</p>
+
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Na Santa Casa</th><th>Na Fuvest</th></tr></thead>
+        <tbody>
+          <tr><td>Química orgânica e analítica</td><td class="peso">Dia 2, peso dobrado</td></tr>
+          <tr><td>Bioquímica e metabolismo</td><td class="peso">Dia 2, peso dobrado</td></tr>
+          <tr><td>Fisiologia e anatomia</td><td>Dia 2, Biologia</td></tr>
+          <tr><td>Farmacologia</td><td>Contexto de questão e repertório</td></tr>
+          <tr><td>Controle de qualidade e erro</td><td>Interpretação de dado na 1ª fase</td></tr>
+          <tr><td>Estágio em princípio ativo</td><td>Repertório de redação sobre saúde</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>A regra prática:</strong> toda prova da faculdade fecha com <strong>cinco questões
+      discursivas da Fuvest</strong> do mesmo tema. Não dez objetivas: cinco discursivas, porque é
+      esse formato que vale dois terços da nota.</p>
+  </section>
+
+  <section>
+    <p class="chapeu">O que derruba planos como este</p>
+    <h2>Três armadilhas</h2>
+
+    <div class="nota cuidado">
+      <p><strong>1. Achar que a nota do simulado mede progresso no começo.</strong> Ela mede daqui a
+        seis meses. Agora mede só de onde você partiu. <em>O que medir hoje é bloco fechado, questão
+        discursiva escrita e página lida, que dependem só de você.</em></p>
+    </div>
+
+    <div class="nota cuidado">
+      <p><strong>2. Estudar passivo porque está cansada.</strong> Ler resumo e assistir videoaula
+        sentindo que rendeu é a armadilha de quem estuda à noite depois da faculdade. <em>Se ao fim do
+        bloco não houve questão respondida, card criado ou texto escrito, o bloco não aconteceu.</em></p>
+    </div>
+
+    <div class="nota cuidado">
+      <p><strong>3. Deixar os livros para o fim.</strong> É a armadilha específica da Fuvest, e a que
+        mais elimina gente que sabia a matéria. <em>Nove obras não cabem em três meses, e a leitura é
+        a única parte deste plano que não aceita compressão.</em></p>
+    </div>
+  </section>
+
+  <section>
+    <p class="chapeu">Começa aqui</p>
+    <h2>Seis coisas nesta semana</h2>
+
+    <ul class="tarefas" id="tarefas">
+      <li><label><input type="checkbox" data-t="a"><span>Confirmar o ano: Fuvest 2027 é prova em novembro de 2026; Fuvest 2028 é novembro de 2027.</span></label></li>
+      <li><label><input type="checkbox" data-t="b"><span>Ler o edital e anotar a distribuição das 80 questões da 1ª fase por matéria.</span></label></li>
+      <li><label><input type="checkbox" data-t="c"><span>Fazer uma prova antiga da 1ª fase, cronometrada, só para diagnóstico.</span></label></li>
+      <li><label><input type="checkbox" data-t="d"><span>Conseguir os nove livros e começar por A visão das plantas.</span></label></li>
+      <li><label><input type="checkbox" data-t="e"><span>Escolher o horário fixo dos dois blocos diários e proteger na agenda como se fosse aula.</span></label></li>
+      <li><label><input type="checkbox" data-t="f"><span>Abrir o caderno de erros e o baralho do Anki.</span></label></li>
+    </ul>
+
+    <p class="rodape">Montado em 7 de setembro de 2026, a partir das condições reais: duas a três
+      horas por dia, sem fim de semana livre, Farmácia na Santa Casa seguindo normalmente.
+      <strong>Se alguma dessas três mudar, o plano muda junto.</strong><br><br>
+      O formato de 80 questões, os pesos e a lista de livros foram conferidos em
+      <a href="https://vestibularmed.com/blog/fuvest-2027-datas-cronograma-mudancas">Vestibular Med</a> e
+      <a href="https://vestibulares.estrategia.com/portal/enem-e-vestibulares/vestibulares/como-e-calculada-a-nota-da-fuvest/">Estratégia Vestibulares</a>.
+      <strong>O edital oficial manda mais que qualquer um deles.</strong></p>
+  </section>
+
+</div>
+
+<script>
+  // Conveniência local: as marcações ficam neste aparelho e em mais lugar
+  // nenhum. Envolvido em try porque navegador com dados de site bloqueados
+  // lança na leitura, e a página tem que abrir do mesmo jeito.
+  (function () {
+    var chave = 'vitoria-fuvest-semana-1';
+    var caixas = document.querySelectorAll('#tarefas input[type=checkbox]');
+    var estado = {};
+    try { estado = JSON.parse(localStorage.getItem(chave) || '{}'); } catch (e) { estado = {}; }
+    caixas.forEach(function (caixa) {
+      if (estado[caixa.dataset.t]) caixa.checked = true;
+      caixa.addEventListener('change', function () {
+        estado[caixa.dataset.t] = caixa.checked;
+        try { localStorage.setItem(chave, JSON.stringify(estado)); } catch (e) {}
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
