@@ -1,641 +1,343 @@
-<title>Contagem Fuvest</title>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia de Química</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Fuvest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Química">
 <meta name="theme-color" content="#16323C">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icone-192.png">
-
 <style>
-  /* ───────────────────────────────────────────────────────────
-     Mesma identidade do cronograma: vidraria de laboratório e o
-     magenta da fenolftaleína no ponto de viragem. Aqui, porém, a
-     tipografia é do sistema: é um app de uso diário no celular, e
-     esperar fonte da rede toda manhã é atrito sem retorno.
-     ─────────────────────────────────────────────────────────── */
+  /* Mesma identidade do app da Fuvest (vidraria e o magenta da fenolftaleína).
+     Estado de cada questão: cinza = a fazer, vermelho = errei, azul = acertei olhando, verde = acertei sem olhar.
+     Toda cor anda com uma forma (○ × ◐ ●), para funcionar também sem cor. */
   :root {
-    --ground:      #F2F5F4;
-    --superficie:  #FFFFFF;
-    --superficie-2:#E7EEEC;
-    --tinta:       #16323C;
-    --tinta-suave: #4A5F67;
-    --neutro:      #7A8B90;
-    --borda:       #D8E2E1;
-    --accent:      #A82657;
-    --accent-fraco:#F7E7ED;
-    --meta:        #1B7059;
-    --meta-fraco:  #DEEFE9;
-    --perigo:      #B3341C;
-    --perigo-fraco:#FAE6E1;
-    --sombra: 0 1px 2px rgba(22,50,60,.06), 0 1px 8px rgba(22,50,60,.04);
-    --r: 14px;
+    --ground:#F2F5F4; --sup:#FFFFFF; --sup2:#E7EEEC; --tinta:#16323C; --suave:#4A5F67; --neutro:#7A8B90;
+    --borda:#D8E2E1; --accent:#A82657; --accent-f:#F7E7ED;
+    --erro:#C2381E; --erro-f:#FBE7E2; --olhou:#2563EB; --olhou-f:#E3ECFD; --sabe:#1B7059; --sabe-f:#DEEFE9;
+    --r:14px; --sombra:0 1px 2px rgba(22,50,60,.06), 0 1px 8px rgba(22,50,60,.04);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --ground:      #0C1416;
-      --superficie:  #152226;
-      --superficie-2:#1C2E33;
-      --tinta:       #E9EFEE;
-      --tinta-suave: #AEC1C3;
-      --neutro:      #82959A;
-      --borda:       #26383D;
-      --accent:      #EC85AC;
-      --accent-fraco:#331F29;
-      --meta:        #5FC7A6;
-      --meta-fraco:  #14302A;
-      --perigo:      #F0836A;
-      --perigo-fraco:#331A15;
-      --sombra: none;
-    }
+    :root { --ground:#0C1416; --sup:#152226; --sup2:#1C2E33; --tinta:#E9EFEE; --suave:#AEC1C3; --neutro:#82959A;
+      --borda:#26383D; --accent:#EC85AC; --accent-f:#331F29; --erro:#F0836A; --erro-f:#351A15;
+      --olhou:#7EA6F7; --olhou-f:#18233D; --sabe:#5FC7A6; --sabe-f:#14302A; --sombra:none; }
   }
-  :root[data-theme="dark"] {
-    --ground:      #0C1416;
-    --superficie:  #152226;
-    --superficie-2:#1C2E33;
-    --tinta:       #E9EFEE;
-    --tinta-suave: #AEC1C3;
-    --neutro:      #82959A;
-    --borda:       #26383D;
-    --accent:      #EC85AC;
-    --accent-fraco:#331F29;
-    --meta:        #5FC7A6;
-    --meta-fraco:  #14302A;
-    --perigo:      #F0836A;
-    --perigo-fraco:#331A15;
-    --sombra: none;
-  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--ground); color:var(--tinta);
+    font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .q-num, .mono { font-variant-numeric:tabular-nums; }
+  header { position:sticky; top:0; z-index:5; background:var(--ground); padding:max(12px,env(safe-area-inset-top)) max(16px,calc((100% - 760px)/2 + 16px)) 8px; }
+  h1 { font-size:18px; margin:0; letter-spacing:-.01em; }
+  h1 small { font-weight:500; color:var(--neutro); font-size:13px; margin-left:6px; }
+  .barra { display:flex; height:8px; border-radius:99px; overflow:hidden; background:var(--sup2); margin:10px 0 4px; }
+  .barra i { display:block; height:100%; transition:width .25s ease-out; }
+  .contagem { font-size:12.5px; color:var(--suave); display:flex; gap:12px; flex-wrap:wrap; }
+  .contagem b { font-weight:600; color:var(--tinta); }
+  nav { display:flex; gap:6px; overflow-x:auto; padding:10px 0 2px; scrollbar-width:none; }
+  nav::-webkit-scrollbar { display:none; }
+  nav button { flex:none; border:1px solid var(--borda); background:var(--sup); color:var(--tinta); border-radius:99px;
+    padding:7px 13px; font:inherit; font-size:13.5px; min-height:36px; cursor:pointer; }
+  nav button[aria-pressed=true] { background:var(--tinta); color:var(--ground); border-color:var(--tinta); }
+  nav button .pil { font-size:11px; opacity:.75; margin-left:4px; }
+  .filtros { display:flex; gap:6px; padding:8px 0 0; }
+  .filtros button { border:0; background:transparent; color:var(--suave); font:inherit; font-size:13px; padding:6px 8px;
+    border-radius:8px; min-height:32px; cursor:pointer; }
+  .filtros button[aria-pressed=true] { background:var(--accent-f); color:var(--accent); font-weight:600; }
+  main { padding:4px 16px 120px; max-width:760px; margin:0 auto; }
+  .base { background:var(--sup); border-radius:var(--r); box-shadow:var(--sombra); margin:10px 0 14px; padding:4px 14px; }
+  .base summary { cursor:pointer; padding:10px 0; font-weight:600; font-size:14px; list-style:none; }
+  .base summary::before { content:'▸ '; color:var(--neutro); }
+  .base[open] summary::before { content:'▾ '; }
+  .base ul { margin:0 0 12px; padding-left:18px; font-size:14px; }
+  .base li { margin:3px 0; }
+  .aviso { font-size:12.5px; color:var(--suave); background:var(--sup2); border-radius:10px; padding:8px 12px; margin:10px 0; }
+  .q { background:var(--sup); border-radius:var(--r); box-shadow:var(--sombra); margin:10px 0; padding:12px 14px 12px 16px;
+    border-left:4px solid var(--borda); transition:border-color .15s ease-out; }
+  .q[data-e=errei] { border-left-color:var(--erro); }
+  .q[data-e=olhou] { border-left-color:var(--olhou); }
+  .q[data-e=sabe] { border-left-color:var(--sabe); }
+  .q-top { display:flex; gap:10px; align-items:flex-start; }
+  .q-num { flex:none; min-width:30px; height:26px; border-radius:8px; background:var(--sup2); display:grid; place-items:center;
+    font-size:12.5px; font-weight:700; color:var(--suave); }
+  .q-ic { flex:none; width:18px; text-align:center; font-size:15px; line-height:26px; color:var(--neutro); }
+  .q[data-e=errei] .q-ic { color:var(--erro); } .q[data-e=olhou] .q-ic { color:var(--olhou); } .q[data-e=sabe] .q-ic { color:var(--sabe); }
+  .q-t { flex:1; font-size:14.5px; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; border-radius:6px; padding:1px 6px; margin-left:4px; vertical-align:1px; }
+  .tag.oral { background:var(--accent-f); color:var(--accent); }
+  .tag.gab { background:var(--sup2); color:var(--suave); }
+  .ver { margin:10px 0 0 40px; border:1px dashed var(--borda); background:transparent; color:var(--accent); font:inherit; font-weight:600;
+    font-size:14px; border-radius:10px; padding:9px 14px; min-height:40px; width:calc(100% - 40px); text-align:left; cursor:pointer; }
+  .resp { margin:10px 0 0 40px; display:none; }
+  .q.aberta .resp { display:block; }
+  .q.aberta .ver { display:none; }
+  .resp p { margin:0 0 6px; font-size:14.5px; }
+  .resp .cuidado { background:var(--erro-f); color:var(--tinta); border-radius:8px; padding:6px 10px; font-size:13.5px; }
+  .resp .cuidado::before { content:'⚠ '; color:var(--erro); font-weight:700; }
+  table { border-collapse:collapse; font-size:13px; margin:4px 0 10px; width:100%; }
+  th, td { border-bottom:1px solid var(--borda); padding:5px 6px; text-align:left; vertical-align:top; }
+  th { color:var(--suave); font-weight:600; }
+  .tabwrap { overflow-x:auto; }
+  .marcas { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .marcas button { flex:1 1 0; min-width:92px; min-height:40px; border:1px solid var(--borda); background:var(--sup); color:var(--tinta);
+    border-radius:10px; font:inherit; font-size:13px; cursor:pointer; padding:6px 4px; }
+  .marcas button[data-m=errei][aria-pressed=true] { background:var(--erro-f); border-color:var(--erro); color:var(--erro); font-weight:600; }
+  .marcas button[data-m=olhou][aria-pressed=true] { background:var(--olhou-f); border-color:var(--olhou); color:var(--olhou); font-weight:600; }
+  .marcas button[data-m=sabe][aria-pressed=true] { background:var(--sabe-f); border-color:var(--sabe); color:var(--sabe); font-weight:600; }
+  .marcas .fala { flex:0 0 auto; min-width:0; padding:6px 12px; }
+  .marcas .fala[aria-pressed=true] { background:var(--accent-f); border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .vazio { text-align:center; color:var(--suave); padding:40px 10px; }
+  .vazio b { display:block; font-size:28px; margin-bottom:6px; color:var(--sabe); }
+  .folha h2 { font-size:15px; margin:18px 0 6px; }
+  .folha ul { margin:0; padding-left:18px; font-size:14px; }
+  footer.legenda { position:fixed; left:0; right:0; bottom:0; background:var(--sup); border-top:1px solid var(--borda);
+    padding:8px 16px max(8px,env(safe-area-inset-bottom)); font-size:12px; color:var(--suave); display:flex; gap:12px;
+    justify-content:center; flex-wrap:wrap; }
+  footer.legenda span b { font-weight:700; }
+  .lg-e b { color:var(--erro); } .lg-o b { color:var(--olhou); } .lg-s b { color:var(--sabe); } .lg-f b { color:var(--accent); }
+  .recibo { position:fixed; left:50%; transform:translateX(-50%); bottom:56px; background:var(--tinta); color:var(--ground);
+    border-radius:10px; padding:8px 14px; font-size:13px; display:none; gap:12px; align-items:center; z-index:9; box-shadow:0 4px 18px rgba(0,0,0,.18); }
+  .recibo.on { display:flex; }
+  .recibo button { background:none; border:0; color:var(--accent-f); font:inherit; font-weight:700; cursor:pointer; padding:4px; }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-  body {
-    margin: 0;
-    background: var(--ground);
-    color: var(--tinta);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.45;
-    padding: env(safe-area-inset-top) 0 calc(2.5rem + env(safe-area-inset-bottom));
-    -webkit-font-smoothing: antialiased;
+  /* Impressão (os PDFs): tudo aberto, sem botões, preto e branco legível. */
+  body.imprimir header, body.imprimir footer, body.imprimir .ver, body.imprimir .marcas, body.imprimir .filtros, body.imprimir .recibo { display:none !important; }
+  body.imprimir .resp { display:block !important; }
+  body.imprimir .q { box-shadow:none; border:1px solid #ccc; border-left:4px solid #888; break-inside:avoid; }
+  body.imprimir .capa { display:block; }
+  .capa { display:none; margin:6px 0 10px; }
+  .capa h1 { font-size:22px; } .capa p { margin:4px 0; color:#444; font-size:13px; }
+  .capa h2 { font-size:17px; margin:22px 0 4px; border-bottom:2px solid #16323C; padding-bottom:3px; }
+  @media print {
+    @page { size:A4; margin:14mm 13mm; }
+    html, body { background:#fff !important; color:#111 !important; font-size:12.5px; }
+    main { padding:0; max-width:none; }
+    .q-num { background:#eee; color:#333; }
+    .base { box-shadow:none; border:1px solid #ccc; }
+    .base summary::before { content:''; }
+    .tag.oral { border:1px solid #A82657; }
+    .q, .base, .aviso, .q-num, .tag { background:#fff !important; color:#111 !important; }
+    .q-num, .tag.gab { border:1px solid #bbb; }
+    .resp .cuidado { background:#fff !important; border:1px solid #C2381E; color:#111 !important; }
+    th, td { border-bottom-color:#ccc; }
+    th { color:#444; }
   }
-  .app { max-width: 30rem; margin: 0 auto; padding: 0 1rem; display: grid; gap: 0.85rem; }
-
-  /* ── Topo: o relógio da coisa toda ── */
-  .topo {
-    padding: 1.5rem 0 0.35rem;
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-  }
-  .contagem { display: flex; align-items: baseline; gap: 0.5rem; }
-  .contagem b {
-    font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums; line-height: 1;
-  }
-  .contagem span { font-size: 0.875rem; color: var(--neutro); }
-  .fase {
-    font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--accent); background: var(--accent-fraco);
-    padding: 0.3rem 0.55rem; border-radius: 999px; white-space: nowrap;
-  }
-
-  .cartao {
-    background: var(--superficie);
-    border: 1px solid var(--borda);
-    border-radius: var(--r);
-    padding: 1rem;
-    box-shadow: var(--sombra);
-  }
-  .cartao > h2 {
-    font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
-    color: var(--neutro); margin: 0 0 0.75rem;
-    display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
-  }
-  .cartao > h2 em { font-style: normal; color: var(--tinta-suave); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 0.8125rem; }
-
-  /* ── Hoje: os blocos que ela marca ── */
-  .item {
-    display: flex; align-items: center; gap: 0.8rem;
-    padding: 0.8rem 0.15rem;
-    border-bottom: 1px solid var(--borda);
-    cursor: pointer; user-select: none;
-  }
-  .item:last-child { border-bottom: none; padding-bottom: 0.15rem; }
-  .caixa {
-    flex: 0 0 1.6rem; height: 1.6rem;
-    border: 2px solid var(--borda); border-radius: 7px;
-    display: grid; place-items: center;
-    transition: background .15s, border-color .15s;
-  }
-  .caixa svg { width: 1rem; height: 1rem; stroke: #fff; stroke-width: 3.2; fill: none; opacity: 0; transition: opacity .15s; }
-  .item.feito .caixa { background: var(--meta); border-color: var(--meta); }
-  .item.feito .caixa svg { opacity: 1; }
-  .item .texto { flex: 1; min-width: 0; }
-  .item .titulo { font-weight: 600; font-size: 0.9375rem; }
-  .item.feito .titulo { color: var(--neutro); text-decoration: line-through; }
-  .item .sub { font-size: 0.75rem; color: var(--neutro); }
-  .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-
-  .descanso { text-align: center; padding: 0.5rem 0 0.15rem; color: var(--neutro); font-size: 0.875rem; }
-
-  /* ── Contadores de questão ── */
-  .contador { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.15rem; border-bottom: 1px solid var(--borda); gap: 0.75rem; }
-  .contador:last-child { border-bottom: none; }
-  .contador .texto { flex: 1; min-width: 0; }
-  .contador .titulo { font-weight: 600; font-size: 0.9375rem; }
-  .contador .sub { font-size: 0.75rem; color: var(--neutro); }
-  .botoes { display: flex; align-items: center; gap: 0.35rem; }
-  .botoes button {
-    width: 2.1rem; height: 2.1rem; border-radius: 8px;
-    border: 1px solid var(--borda); background: var(--superficie-2);
-    color: var(--tinta); font-size: 1.1rem; font-weight: 600; line-height: 1;
-    cursor: pointer; display: grid; place-items: center;
-  }
-  .botoes button:active { transform: scale(.94); }
-  .botoes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .botoes .valor { min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.9375rem; }
-
-  /* ── Barras de meta ── */
-  .meta-linha { padding: 0.6rem 0; border-bottom: 1px solid var(--borda); }
-  .meta-linha:last-child { border-bottom: none; padding-bottom: 0; }
-  .meta-topo { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.875rem; margin-bottom: 0.35rem; gap: 0.5rem; }
-  .meta-topo b { font-variant-numeric: tabular-nums; font-weight: 700; }
-  .barra { height: 7px; background: var(--superficie-2); border-radius: 99px; overflow: hidden; }
-  .barra i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
-  .barra i.completa { background: var(--meta); }
-
-  /* ── Dívida: a consequência de não fechar a semana ── */
-  .divida { background: var(--perigo-fraco); border-color: var(--perigo); }
-  .divida h2 { color: var(--perigo); }
-  .divida .valor-grande {
-    font-size: 2.25rem; font-weight: 800; color: var(--perigo);
-    font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.03em;
-  }
-  .divida p { font-size: 0.8125rem; color: var(--tinta-suave); margin: 0.5rem 0 0; }
-  .divida .penalidade-ativa {
-    margin-top: 0.75rem; padding: 0.7rem 0.8rem;
-    background: var(--superficie); border-radius: 9px;
-    font-size: 0.875rem; border: 1px solid var(--perigo);
-  }
-  .divida button.quitar {
-    margin-top: 0.85rem; width: 100%; padding: 0.7rem;
-    border: 1px solid var(--perigo); background: transparent; color: var(--perigo);
-    border-radius: 9px; font-weight: 600; font-size: 0.875rem; cursor: pointer;
-  }
-
-  .elogio { background: var(--meta-fraco); border-color: var(--meta); }
-  .elogio h2 { color: var(--meta); }
-  .elogio p { margin: 0; font-size: 0.9375rem; color: var(--tinta-suave); }
-  .elogio strong { color: var(--tinta); }
-
-  /* ── Livros ── */
-  .livro { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.15rem; border-bottom: 1px solid var(--borda); cursor: pointer; }
-  .livro:last-child { border-bottom: none; }
-  .selo {
-    flex: 0 0 1.5rem; height: 1.5rem; border-radius: 50%;
-    border: 2px solid var(--borda); display: grid; place-items: center;
-    font-size: 0.6875rem; font-weight: 700; color: var(--neutro);
-  }
-  .livro[data-e="1"] .selo { border-color: var(--accent); color: var(--accent); }
-  .livro[data-e="2"] .selo { background: var(--meta); border-color: var(--meta); color: #fff; }
-  .livro .nome { flex: 1; font-size: 0.875rem; font-style: italic; min-width: 0; }
-  .livro[data-e="2"] .nome { color: var(--neutro); }
-  .livro .autora { font-size: 0.6875rem; color: var(--neutro); font-style: normal; display: block; }
-
-  /* ── Penalidade combinada ── */
-  textarea {
-    width: 100%; min-height: 4.5rem; resize: vertical;
-    border: 1px solid var(--borda); border-radius: 9px;
-    background: var(--ground); color: var(--tinta);
-    padding: 0.7rem; font: inherit; font-size: 0.875rem;
-  }
-  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .dica { font-size: 0.75rem; color: var(--neutro); margin: 0.5rem 0 0; }
-
-  .semana-fita { display: flex; gap: 0.3rem; margin-bottom: 0.85rem; }
-  .semana-fita div {
-    flex: 1; text-align: center; padding: 0.4rem 0.1rem; border-radius: 8px;
-    font-size: 0.625rem; font-weight: 700; letter-spacing: 0.04em;
-    background: var(--superficie-2); color: var(--neutro);
-  }
-  .semana-fita div.hoje { background: var(--accent); color: #fff; }
-  .semana-fita div.ok { background: var(--meta); color: #fff; }
-  .semana-fita div.parcial { background: var(--accent-fraco); color: var(--accent); }
-
-  .rodape { font-size: 0.75rem; color: var(--neutro); padding: 0.5rem 0.25rem 0; }
-  .rodape b { color: var(--tinta-suave); }
-  .rodape a { color: var(--accent); }
 </style>
+</head>
+<body>
+<header>
+  <h1>Guia de Química <small id="sub">prova da Farmácia</small></h1>
+  <div class="barra" id="barra" aria-hidden="true"></div>
+  <div class="contagem" id="contagem"></div>
+  <nav id="abas" aria-label="Listas"></nav>
+  <div class="filtros" id="filtros">
+    <button data-f="revisar" aria-pressed="false">↻ Revisar primeiro</button>
+    <button data-f="oral" aria-pressed="false">🎤 Só as orais</button>
+  </div>
+</header>
+<main id="main"></main>
+<footer class="legenda" id="legenda">
+  <span>○ a fazer</span>
+  <span class="lg-e"><b>×</b> errei</span>
+  <span class="lg-o"><b>◐</b> acertei olhando</span>
+  <span class="lg-s"><b>●</b> acertei sem olhar</span>
+  <span class="lg-f"><b>🎤</b> sei explicar falando</span>
+</footer>
+<div class="recibo" id="recibo"><span id="recibo-t"></span><button id="desfazer">desfazer</button></div>
 
-<div class="app">
-
-  <header class="topo">
-    <div class="contagem">
-      <b id="dias">—</b>
-      <span>dias até<br>a 1ª fase</span>
-    </div>
-    <span class="fase" id="fase">carregando</span>
-  </header>
-
-  <section class="cartao" id="cartao-hoje">
-    <h2><span id="rotulo-hoje">Hoje</span> <em id="data-hoje"></em></h2>
-    <div class="semana-fita" id="fita"></div>
-    <div id="lista-hoje"></div>
-  </section>
-
-  <section class="cartao">
-    <h2>Contadores da semana</h2>
-    <div id="contadores"></div>
-  </section>
-
-  <section class="cartao">
-    <h2>Metas da semana <em id="rotulo-semana"></em></h2>
-    <div id="metas"></div>
-  </section>
-
-  <section class="cartao divida" id="cartao-divida" hidden>
-    <h2>Dívida acumulada</h2>
-    <div class="valor-grande"><span id="divida-num">0</span> blocos</div>
-    <p id="divida-texto"></p>
-    <div class="penalidade-ativa" id="penalidade-ativa" hidden></div>
-    <button class="quitar" id="btn-quitar">Paguei um bloco da dívida</button>
-  </section>
-
-  <section class="cartao elogio" id="cartao-elogio" hidden>
-    <h2>Semana passada</h2>
-    <p id="elogio-texto"></p>
-  </section>
-
-  <section class="cartao">
-    <h2>Os nove livros <em id="livros-contagem"></em></h2>
-    <div id="livros"></div>
-    <p class="dica">Toque uma vez para marcar que está lendo, duas para dizer que terminou e a ficha
-      está escrita.</p>
-  </section>
-
-  <section class="cartao">
-    <h2>A penalidade combinada</h2>
-    <textarea id="penalidade" placeholder="Escreva aqui o que acontece na semana em que a meta não for batida. Precisa ser algo que você sinta e que não atrapalhe o estudo."></textarea>
-    <p class="dica">Ela aparece em vermelho toda vez que a dívida abrir. Vale mais se for combinada
-      com alguém que cobre.</p>
-  </section>
-
-  <p class="rodape">
-    <b>Para instalar no celular:</b> no iPhone, abra no Safari, toque em Compartilhar e depois em
-    "Adicionar à Tela de Início". No Android, abra no Chrome, toque no menu e em "Adicionar à tela
-    inicial". Depois disso ele abre como aplicativo, sem barra de navegador.<br><br>
-    <b>As marcações ficam neste aparelho</b>, e em mais lugar nenhum. Trocar de celular ou limpar os
-    dados do navegador zera tudo.<br><br>
-    <b>O plano completo</b>, com as fases, as decisões e os nove livros, está em
-    <a href="./cronograma.html">cronograma</a>.<br><br>
-    <b>Data da 1ª fase estimada em 31/10/2027</b>, pelo padrão dos anos anteriores.
-    <b>Confirme no edital</b> quando ele sair, e me avise que eu ajusto.
-  </p>
-</div>
-
+<script src="./questoes.js"></script>
 <script>
 (function () {
   'use strict';
+  var CHAVE = 'guia-quimica-v1';            // chave própria: o dado antigo da Fuvest fica intocado no aparelho
+  var G = window.GUIA;
+  var LISTAS = [];
+  G.assuntos.forEach(function (a) { a.listas.forEach(function (l) { l.assunto = a; LISTAS.push(l); }); });
+  var CURTO = { AB: 'Ácidos e bases', SO: 'Sais e óxidos', PR: 'Precipitação', OX: 'Oxirredução' };
+  var EST = { errei: { ic: '×', t: 'Errei' }, olhou: { ic: '◐', t: 'Acertei olhando' }, sabe: { ic: '●', t: 'Acertei sem olhar' } };
 
-  // ── A prova, as fases e o ciclo. Tudo o que o app "sabe" ──
-  // Data estimada pelo padrao dos anos anteriores: a 1a fase cai no ultimo
-  // domingo de outubro ou no primeiro de novembro. Confirmar no edital.
-  var PROVA = new Date(2027, 9, 31);
+  function carregar() { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } }
+  var D = carregar();
+  D.m = D.m || {};        // marca por questão: "AB-7": "errei" | "olhou" | "sabe"
+  D.f = D.f || {};        // "sei explicar falando"
+  D.aba = D.aba || 'AB';
+  D.filtro = D.filtro || '';
+  function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (e) {} }
 
-  var FASES = [
-    { ate: new Date(2026, 8, 30),  nome: 'Fase 0 · Diagnóstico', objetivas: 40,  discursivas: 0,  paginas: 60 },
-    { ate: new Date(2027, 2, 31),  nome: 'Fase 1 · Fundação',    objetivas: 80,  discursivas: 5,  paginas: 60 },
-    { ate: new Date(2027, 7, 31),  nome: 'Fase 2 · Dissertativa',objetivas: 120, discursivas: 15, paginas: 60 },
-    { ate: new Date(2027, 9, 30),  nome: 'Fase 3 · Reta final',  objetivas: 150, discursivas: 10, paginas: 30 },
-    { ate: new Date(2027, 11, 31), nome: 'Fase 4 · 5 semanas',   objetivas: 60,  discursivas: 30, paginas: 0  }
-  ];
+  var params = new URLSearchParams(location.search);
+  var MODO_IMPRIMIR = params.get('imprimir');    // "A" ou "B": a versão dos PDFs
 
-  // O ciclo semanal do cronograma. Biologia e Quimica aparecem duas vezes,
-  // porque na 2a fase da Fuvest elas tem peso dobrado.
-  var CICLO = {
-    1: [{ id: 'seg-bio', t: 'Biologia', s: 'Bloco de 50 min' },       { id: 'seg-qui', t: 'Química', s: 'Bloco de 50 min' }],
-    2: [{ id: 'ter-fis1', t: 'Física, teoria', s: 'Bloco de 50 min' }, { id: 'ter-fis2', t: 'Física, exercício', s: 'Bloco de 50 min' }],
-    3: [{ id: 'qua-mat', t: 'Matemática', s: 'Bloco de 50 min' },      { id: 'qua-por', t: 'Português e literatura', s: 'Bloco de 50 min' }],
-    4: [{ id: 'qui-qui', t: 'Química', s: 'Bloco de 50 min' },         { id: 'qui-bio', t: 'Biologia', s: 'Bloco de 50 min' }],
-    5: [{ id: 'sex-red', t: 'Redação', s: 'Escrever uma, 60 min' },    { id: 'sex-hum', t: 'Humanas e Inglês', s: 'Questões comentadas' }],
-    6: [], 0: []
-  };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function chave(l, q) { return l.id + '-' + q.n; }
 
-  var DIARIO = [
-    { id: 'anki', t: 'Anki', s: '15 minutos, todo dia' },
-    { id: 'leitura', t: 'Leitura do livro da vez', s: '20 minutos, fora dos blocos' }
-  ];
-
-  var LIVROS = [
-    ['A visão das plantas', 'Djaimilia Pereira de Almeida'],
-    ['Canção para ninar menino grande', 'Conceição Evaristo'],
-    ['Balada de amor ao vento', 'Paulina Chiziane'],
-    ['João Miguel', 'Rachel de Queiroz'],
-    ['A paixão segundo G. H.', 'Clarice Lispector'],
-    ['Geografia', 'Sophia de Mello Breyner Andresen'],
-    ['Memórias de Martha', 'Julia Lopes de Almeida'],
-    ['Nebulosas', 'Narcisa Amália'],
-    ['Conselhos à minha filha', 'Nísia Floresta']
-  ];
-
-  var META_FIXOS = 10;    // os do ciclo: 2 por dia, de segunda a sexta
-  var META_LIVRES = 2;    // prova cronometrada, reforco, ou pagar divida
-  var META_BLOCOS = META_FIXOS + META_LIVRES;
-  // Sem nome de gente na chave: o repositorio que hospeda isto e PUBLICO,
-  // e o codigo nao precisa dizer de quem e o cronograma.
-  var CHAVE = 'contagem-fuvest-v1';
-
-  // ── Estado, guardado só neste aparelho ──
-  var D = { marcas: {}, contadores: {}, livros: {}, divida: 0, penalidade: '', apurada: null, ultimoElogio: null };
-  try {
-    var salvo = localStorage.getItem(CHAVE);
-    if (salvo) D = Object.assign(D, JSON.parse(salvo));
-  } catch (e) { /* aparelho com dados bloqueados: segue com o estado limpo */ }
-
-  function salvar() {
-    try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (e) {}
+  function tabelaHTML(tab) {
+    if (!tab) return '';
+    var h = '<div class="tabwrap"><table><tr>' + tab.cab.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    tab.linhas.forEach(function (ln) { h += '<tr>' + ln.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; });
+    return h + '</table></div>';
   }
 
-  // ── Datas. Semana comeca na SEGUNDA, como o ciclo ──
-  function iso(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function segundaDa(d) {
-    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    var desloca = (x.getDay() + 6) % 7;   // domingo = 6 dias depois da segunda
-    x.setDate(x.getDate() - desloca);
-    return x;
-  }
-  function diasEntre(a, b) {
-    return Math.round((b - a) / 86400000);
-  }
-  function faseDe(d) {
-    for (var i = 0; i < FASES.length; i++) if (d <= FASES[i].ate) return FASES[i];
-    return FASES[FASES.length - 1];
-  }
-
-  var hoje = new Date();
-  var hojeIso = iso(hoje);
-  var segunda = segundaDa(hoje);
-  var chaveSemana = iso(segunda);
-  var fase = faseDe(hoje);
-
-  // ── A APURACAO, que é o que dá dente ao plano ──
-  // Ao virar a semana, conta os blocos fechados. O que faltou vira DÍVIDA, e
-  // com acréscimo de metade: bloco não feito custa um e meio depois. Não é
-  // castigo por castigo, é o preço de empurrar com a barriga, e ele aparece
-  // na tela até ser pago.
-  function apurar() {
-    if (D.apurada === chaveSemana) return;
-
-    if (D.apurada) {
-      var ant = new Date(D.apurada + 'T00:00:00');
-      // Apura todas as semanas que passaram sem o app ser aberto.
-      while (iso(ant) !== chaveSemana) {
-        var feitos = 0;
-        for (var i = 0; i < 7; i++) {
-          var dia = new Date(ant.getFullYear(), ant.getMonth(), ant.getDate() + i);
-          var lista = CICLO[dia.getDay()] || [];
-          for (var j = 0; j < lista.length; j++) {
-            if (D.marcas[iso(dia) + '|' + lista[j].id]) feitos++;
-          }
-        }
-        var livresDaquela = (D.contadores[iso(ant)] && D.contadores[iso(ant)].livres) || 0;
-        var faltou = Math.max(0, META_BLOCOS - feitos - livresDaquela);
-        if (faltou > 0) {
-          D.divida = Math.round((D.divida + faltou * 1.5) * 10) / 10;
-          D.ultimoElogio = null;
-        } else {
-          D.ultimoElogio = iso(ant);
-          D.divida = Math.max(0, D.divida - 1);   // semana cheia abate um bloco
-        }
-        ant.setDate(ant.getDate() + 7);
-      }
-    }
-    D.apurada = chaveSemana;
-    salvar();
+  function questaoHTML(l, q, aberta) {
+    var k = chave(l, q), e = D.m[k] || '';
+    var ic = e ? EST[e].ic : '○';
+    var h = '<article class="q' + (aberta ? ' aberta' : '') + '" data-k="' + k + '" data-e="' + e + '">' +
+      '<div class="q-top"><span class="q-num">' + q.n + '</span><span class="q-ic" aria-hidden="true">' + ic + '</span>' +
+      '<div class="q-t">' + esc(q.t) + (q.oral ? '<span class="tag oral">🎤 oral</span>' : '') +
+      (q.gab ? '<span class="tag gab">gabarito ' + q.gab + '</span>' : '') + '</div></div>' +
+      '<button class="ver" data-a="ver">Tente responder. Depois toque para ver a resposta</button>' +
+      '<div class="resp">' + tabelaHTML(q.tab) + q.r.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+      (q.cuidado ? '<p class="cuidado">' + esc(q.cuidado) + '</p>' : '') +
+      '<div class="marcas">' +
+        ['errei', 'olhou', 'sabe'].map(function (m) {
+          return '<button data-m="' + m + '" aria-pressed="' + (e === m) + '">' + EST[m].ic + ' ' + EST[m].t + '</button>';
+        }).join('') +
+        (q.oral ? '<button class="fala" data-m="fala" aria-pressed="' + !!D.f[k] + '">🎤 Sei falar</button>' : '') +
+      '</div></div></article>';
+    return h;
   }
 
-  // ── Desenho ──
-  var el = function (id) { return document.getElementById(id); };
-  var CHECK = '<svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"></polyline></svg>';
-
-  function marcado(id, dia) { return !!D.marcas[(dia || hojeIso) + '|' + id]; }
-  function alternar(id) {
-    var k = hojeIso + '|' + id;
-    if (D.marcas[k]) delete D.marcas[k]; else D.marcas[k] = 1;
-    salvar(); desenhar();
+  function contar(lista) {
+    var c = { total: 0, errei: 0, olhou: 0, sabe: 0, fala: 0, orais: 0 };
+    (lista ? [lista] : LISTAS).forEach(function (l) {
+      l.questoes.forEach(function (q) {
+        var k = chave(l, q); c.total++;
+        if (D.m[k]) c[D.m[k]]++;
+        if (q.oral) { c.orais++; if (D.f[k]) c.fala++; }
+      });
+    });
+    return c;
   }
 
-  function contador(nome) {
-    return (D.contadores[chaveSemana] && D.contadores[chaveSemana][nome]) || 0;
-  }
-  function somar(nome, quanto) {
-    if (!D.contadores[chaveSemana]) D.contadores[chaveSemana] = {};
-    var v = (D.contadores[chaveSemana][nome] || 0) + quanto;
-    D.contadores[chaveSemana][nome] = Math.max(0, v);
-    salvar(); desenhar();
+  function topo() {
+    var c = contar();
+    var pct = function (n) { return (100 * n / c.total) + '%'; };
+    document.getElementById('barra').innerHTML =
+      '<i style="width:' + pct(c.sabe) + ';background:var(--sabe)"></i>' +
+      '<i style="width:' + pct(c.olhou) + ';background:var(--olhou)"></i>' +
+      '<i style="width:' + pct(c.errei) + ';background:var(--erro)"></i>';
+    document.getElementById('contagem').innerHTML =
+      '<span><b>' + c.sabe + '</b> de ' + c.total + ' sem olhar</span>' +
+      '<span>◐ ' + c.olhou + '</span><span>× ' + c.errei + '</span>' +
+      '<span>🎤 ' + c.fala + ' de ' + c.orais + ' orais</span>';
+    var abas = LISTAS.map(function (l) {
+      var cl = contar(l);
+      return '<button data-aba="' + l.id + '" aria-pressed="' + (D.aba === l.id) + '">' + CURTO[l.id] +
+        '<span class="pil">' + cl.sabe + '/' + cl.total + '</span></button>';
+    }).join('') + '<button data-aba="folha" aria-pressed="' + (D.aba === 'folha') + '">📄 Folha de 1 página</button>';
+    document.getElementById('abas').innerHTML = abas;
+    Array.prototype.forEach.call(document.querySelectorAll('#filtros button'), function (b) {
+      b.setAttribute('aria-pressed', String(D.filtro === b.dataset.f));
+      b.style.display = D.aba === 'folha' ? 'none' : '';
+    });
   }
 
-  // Soma os blocos do ciclo com os livres: a meta de 12 so fecha com os dois
-  // livres feitos, e e de proposito, porque e neles que mora a prova
-  // cronometrada e o pagamento da divida.
-  function blocosDaSemana() {
-    var feitos = contador('livres');
-    for (var i = 0; i < 7; i++) {
-      var dia = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + i);
-      var lista = CICLO[dia.getDay()] || [];
-      for (var j = 0; j < lista.length; j++) if (marcado(lista[j].id, iso(dia))) feitos++;
-    }
-    return feitos;
-  }
-  function ankiDaSemana() {
-    var n = 0;
-    for (var i = 0; i < 7; i++) {
-      var dia = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + i);
-      if (marcado('anki', iso(dia))) n++;
-    }
-    return n;
+  var ORDEM = { errei: 0, '': 1, olhou: 2, sabe: 3 };
+
+  function folhaHTML() {
+    var h = '<div class="folha">';
+    LISTAS.forEach(function (l) {
+      h += '<h2>' + esc(l.titulo) + '</h2><ul>' + l.base.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>';
+    });
+    h += '<h2>Titulação: é sempre a mesma conta</h2><ul>' +
+      '<li>n = C · V do titulante (V em litros)</li>' +
+      '<li>proporção da equação balanceada (1:1, 1:5, 2:5...)</li>' +
+      '<li>mols da amostra → concentração (÷ volume da amostra) ou massa (× massa molar)</li></ul>';
+    return h + '</div>';
   }
 
   function desenhar() {
-    // Topo
-    var faltam = diasEntre(hoje, PROVA);
-    el('dias').textContent = faltam > 0 ? faltam : 0;
-    el('fase').textContent = fase.nome;
-
-    var nomesDia = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-    var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-    el('rotulo-hoje').textContent = nomesDia[hoje.getDay()].charAt(0).toUpperCase() + nomesDia[hoje.getDay()].slice(1);
-    el('data-hoje').textContent = hoje.getDate() + ' de ' + meses[hoje.getMonth()];
-
-    // Fita da semana
-    var siglas = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
-    var fita = '';
-    for (var i = 0; i < 7; i++) {
-      var dia = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + i);
-      var lista = CICLO[dia.getDay()] || [];
-      var n = 0;
-      for (var j = 0; j < lista.length; j++) if (marcado(lista[j].id, iso(dia))) n++;
-      var cls = '';
-      if (iso(dia) === hojeIso) cls = 'hoje';
-      else if (lista.length && n === lista.length) cls = 'ok';
-      else if (n > 0) cls = 'parcial';
-      fita += '<div class="' + cls + '">' + siglas[i] + '</div>';
+    topo();
+    var main = document.getElementById('main');
+    if (D.aba === 'folha') { main.innerHTML = folhaHTML(); return; }
+    var l = LISTAS.filter(function (x) { return x.id === D.aba; })[0] || LISTAS[0];
+    var qs = l.questoes.slice();
+    if (D.filtro === 'oral') qs = qs.filter(function (q) { return q.oral; });
+    if (D.filtro === 'revisar') {
+      qs = qs.filter(function (q) { return D.m[chave(l, q)] !== 'sabe'; });
+      qs.sort(function (a, b) { return ORDEM[D.m[chave(l, a)] || ''] - ORDEM[D.m[chave(l, b)] || ''] || a.n - b.n; });
     }
-    el('fita').innerHTML = fita;
-
-    // Lista de hoje
-    var itens = (CICLO[hoje.getDay()] || []).concat(DIARIO);
-    var html = '';
-    if (!(CICLO[hoje.getDay()] || []).length) {
-      html += '<p class="descanso">Sem blocos hoje. O ciclo é de segunda a sexta, mas o Anki e a leitura continuam.</p>';
-    }
-    for (var k = 0; k < itens.length; k++) {
-      var it = itens[k];
-      html += '<div class="item' + (marcado(it.id) ? ' feito' : '') + '" data-id="' + it.id + '" role="checkbox" tabindex="0" aria-checked="' + marcado(it.id) + '">' +
-              '<span class="caixa">' + CHECK + '</span>' +
-              '<span class="texto"><span class="titulo">' + it.t + '</span><span class="sub">' + it.s + '</span></span>' +
-              '</div>';
-    }
-    el('lista-hoje').innerHTML = html;
-
-    // Contadores
-    var cs = [
-      { n: 'objetivas', t: 'Questões objetivas', s: 'corrigidas, inclusive as certas', passo: 5 },
-      { n: 'discursivas', t: 'Questões discursivas', s: 'escritas por inteiro', passo: 1 },
-      { n: 'redacao', t: 'Redações', s: 'escritas no papel, 60 min', passo: 1 },
-      { n: 'paginas', t: 'Páginas lidas', s: 'do livro da vez', passo: 10 },
-      { n: 'livres', t: 'Blocos livres', s: 'prova cronometrada, reforço ou dívida', passo: 1 }
-    ];
-    var hc = '';
-    for (var c = 0; c < cs.length; c++) {
-      hc += '<div class="contador">' +
-            '<span class="texto"><span class="titulo">' + cs[c].t + '</span><span class="sub">' + cs[c].s + '</span></span>' +
-            '<span class="botoes">' +
-            '<button data-menos="' + cs[c].n + '" data-passo="' + cs[c].passo + '" aria-label="Tirar de ' + cs[c].t + '">−</button>' +
-            '<span class="valor">' + contador(cs[c].n) + '</span>' +
-            '<button data-mais="' + cs[c].n + '" data-passo="' + cs[c].passo + '" aria-label="Somar em ' + cs[c].t + '">+</button>' +
-            '</span></div>';
-    }
-    el('contadores').innerHTML = hc;
-
-    // Metas
-    var fimSemana = new Date(segunda.getFullYear(), segunda.getMonth(), segunda.getDate() + 6);
-    el('rotulo-semana').textContent = segunda.getDate() + '/' + (segunda.getMonth() + 1) + ' a ' + fimSemana.getDate() + '/' + (fimSemana.getMonth() + 1);
-
-    var ms = [
-      { t: 'Blocos de 50 min (10 do ciclo + 2 livres)', v: blocosDaSemana(), m: META_BLOCOS },
-      { t: 'Questões objetivas', v: contador('objetivas'), m: fase.objetivas },
-      { t: 'Questões discursivas', v: contador('discursivas'), m: fase.discursivas },
-      { t: 'Redação', v: contador('redacao'), m: 1 },
-      { t: 'Páginas lidas', v: contador('paginas'), m: fase.paginas },
-      { t: 'Dias com Anki', v: ankiDaSemana(), m: 6 }
-    ];
-    var hm = '';
-    for (var m = 0; m < ms.length; m++) {
-      if (!ms[m].m) continue;
-      var pct = Math.min(100, Math.round(ms[m].v / ms[m].m * 100));
-      hm += '<div class="meta-linha"><div class="meta-topo"><span>' + ms[m].t + '</span>' +
-            '<b>' + ms[m].v + ' / ' + ms[m].m + '</b></div>' +
-            '<div class="barra"><i class="' + (pct >= 100 ? 'completa' : '') + '" style="width:' + pct + '%"></i></div></div>';
-    }
-    el('metas').innerHTML = hm;
-
-    // Dívida
-    var temDivida = D.divida > 0;
-    el('cartao-divida').hidden = !temDivida;
-    if (temDivida) {
-      el('divida-num').textContent = D.divida;
-      el('divida-texto').textContent = 'Bloco não fechado na semana volta valendo um e meio. ' +
-        'São ' + D.divida + ' bloco(s) a pagar além dos 12 desta semana, e a dívida só some quando for paga.';
-      var p = (D.penalidade || '').trim();
-      el('penalidade-ativa').hidden = !p;
-      if (p) el('penalidade-ativa').textContent = 'Penalidade combinada, valendo agora: ' + p;
-    }
-
-    // Elogio, que é o contrapeso: consequência tem que valer nos dois sentidos
-    var temElogio = !!D.ultimoElogio && !temDivida;
-    el('cartao-elogio').hidden = !temElogio;
-    if (temElogio) {
-      el('elogio-texto').innerHTML = '<strong>Doze de doze.</strong> Semana fechada inteira, sem dívida. ' +
-        'Foi assim que as 700 horas viram vaga.';
-    }
-
-    // Livros
-    var lidos = 0;
-    var hl = '';
-    for (var b = 0; b < LIVROS.length; b++) {
-      var e = D.livros[b] || 0;
-      if (e === 2) lidos++;
-      var selo = e === 2 ? '✓' : (e === 1 ? '·' : (b + 1));
-      hl += '<div class="livro" data-livro="' + b + '" data-e="' + e + '" role="button" tabindex="0">' +
-            '<span class="selo">' + selo + '</span>' +
-            '<span class="nome">' + LIVROS[b][0] + '<span class="autora">' + LIVROS[b][1] + '</span></span>' +
-            '</div>';
-    }
-    el('livros').innerHTML = hl;
-    el('livros-contagem').textContent = lidos + ' de 9 com ficha';
+    var h = '<details class="base"><summary>O mínimo para responder</summary><ul>' +
+      l.base.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></details>';
+    if (l.semGabarito) h += '<p class="aviso">Esta lista veio sem gabarito do professor. As respostas foram calculadas e conferidas duas vezes, por caminhos diferentes. Se alguma bater diferente do que o professor corrigir, vale a dele.</p>';
+    if (!qs.length) h += '<div class="vazio"><b>●</b>' + (D.filtro === 'revisar' ? 'Todas desta lista estão "acertei sem olhar".' : 'Nenhuma questão neste filtro.') + '</div>';
+    qs.forEach(function (q) { h += questaoHTML(l, q, false); });
+    main.innerHTML = h;
   }
 
-  // ── Eventos ──
-  el('lista-hoje').addEventListener('click', function (ev) {
-    var it = ev.target.closest('.item');
-    if (it) alternar(it.dataset.id);
-  });
-  el('lista-hoje').addEventListener('keydown', function (ev) {
-    var it = ev.target.closest('.item');
-    if (it && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); alternar(it.dataset.id); }
-  });
-
-  el('contadores').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button');
-    if (!b) return;
-    var passo = parseInt(b.dataset.passo, 10) || 1;
-    if (b.dataset.mais) somar(b.dataset.mais, passo);
-    if (b.dataset.menos) somar(b.dataset.menos, -passo);
+  var ultimo = null, tRecibo = null;
+  function recibo(txt, desfazer) {
+    ultimo = desfazer;
+    document.getElementById('recibo-t').textContent = txt;
+    var r = document.getElementById('recibo'); r.classList.add('on');
+    clearTimeout(tRecibo); tRecibo = setTimeout(function () { r.classList.remove('on'); ultimo = null; }, 4000);
+  }
+  document.getElementById('desfazer').addEventListener('click', function () {
+    if (ultimo) { ultimo(); ultimo = null; document.getElementById('recibo').classList.remove('on'); }
   });
 
-  el('livros').addEventListener('click', function (ev) {
-    var l = ev.target.closest('.livro');
-    if (!l) return;
-    var i = l.dataset.livro;
-    D.livros[i] = ((D.livros[i] || 0) + 1) % 3;
-    salvar(); desenhar();
-  });
-
-  el('btn-quitar').addEventListener('click', function () {
-    D.divida = Math.max(0, Math.round((D.divida - 1) * 10) / 10);
-    salvar(); desenhar();
-  });
-
-  var ta = el('penalidade');
-  ta.value = D.penalidade || '';
-  ta.addEventListener('input', function () { D.penalidade = ta.value; salvar(); });
-  ta.addEventListener('blur', desenhar);
-
-  // ── O que faz o app abrir sem internet ──
-  // So funciona na versao HOSPEDADA (o artifact nao serve arquivo solto).
-  // Dentro de try porque em file:// e em contexto sem HTTPS isto lanca, e o
-  // app tem que abrir do mesmo jeito.
-  try {
-    if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-      navigator.serviceWorker.register("./sw.js").catch(function () {});
+  function marcar(art, m) {
+    var k = art.dataset.k;
+    if (m === 'fala') {
+      var antesF = !!D.f[k];
+      if (antesF) delete D.f[k]; else D.f[k] = true;
+      salvar(); atualizarCartao(art); topo();
+      recibo(antesF ? 'Desmarcado: sei falar' : '🎤 Marcado: sei falar', function () {
+        if (antesF) D.f[k] = true; else delete D.f[k]; salvar(); atualizarCartao(art); topo();
+      });
+      return;
     }
-  } catch (e) {}
+    var antes = D.m[k] || '';
+    if (antes === m) delete D.m[k]; else D.m[k] = m;
+    salvar(); atualizarCartao(art); topo();
+    recibo('Questão ' + k.split('-')[1] + ': ' + (D.m[k] ? EST[m].ic + ' ' + EST[m].t : 'sem marca'), function () {
+      if (antes) D.m[k] = antes; else delete D.m[k]; salvar(); atualizarCartao(art); topo();
+    });
+  }
 
-  apurar();
-  desenhar();
+  // Atualiza só o cartão tocado: redesenhar a lista inteira jogaria a rolagem para o topo.
+  function atualizarCartao(art) {
+    var k = art.dataset.k, e = D.m[k] || '';
+    art.dataset.e = e;
+    art.querySelector('.q-ic').textContent = e ? EST[e].ic : '○';
+    Array.prototype.forEach.call(art.querySelectorAll('.marcas button'), function (b) {
+      var m = b.dataset.m;
+      b.setAttribute('aria-pressed', String(m === 'fala' ? !!D.f[k] : e === m));
+    });
+  }
 
-  // O app fica aberto na tela inicial por dias. Sem isto, ele mostraria
-  // "segunda" numa quarta-feira, e a marcação cairia no dia errado.
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
-    var agora = new Date();
-    if (iso(agora) === hojeIso) return;
-    hoje = agora; hojeIso = iso(hoje);
-    segunda = segundaDa(hoje); chaveSemana = iso(segunda);
-    fase = faseDe(hoje);
-    apurar(); desenhar();
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.aba) { D.aba = b.dataset.aba; salvar(); desenhar(); window.scrollTo(0, 0); return; }
+    if (b.dataset.f) { D.filtro = D.filtro === b.dataset.f ? '' : b.dataset.f; salvar(); desenhar(); return; }
+    var art = b.closest('.q'); if (!art) return;
+    if (b.dataset.a === 'ver') { art.classList.add('aberta'); return; }
+    if (b.dataset.m) marcar(art, b.dataset.m);
   });
+
+  function imprimir(id) {
+    var a = G.assuntos.filter(function (x) { return x.id === id; })[0];
+    document.body.classList.add('imprimir');
+    document.title = 'Guia de Química - ' + a.titulo;
+    var h = '<div class="capa" style="display:block"><h1>Guia de Química: ' + esc(a.titulo) + '</h1>' +
+      '<p>' + esc(a.sub) + '. Cada questão das listas com a resposta pronta. 🎤 = boa para pergunta oral.</p>' +
+      '<p>Como usar: cubra a resposta, tente responder (em voz alta, se for 🎤), e só depois confira.</p></div>';
+    a.listas.forEach(function (l) {
+      h += '<div class="capa" style="display:block"><h2>' + esc(l.titulo) + '</h2></div>';
+      h += '<div class="base"><ul>' + l.base.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>';
+      if (l.semGabarito) h += '<p class="aviso">Lista sem gabarito do professor: respostas calculadas e conferidas duas vezes. Se o professor corrigir diferente, vale a dele.</p>';
+      l.questoes.forEach(function (q) { h += questaoHTML(l, q, true); });
+    });
+    document.getElementById('main').innerHTML = h;
+  }
+
+  if (MODO_IMPRIMIR) imprimir(MODO_IMPRIMIR); else desenhar();
+
+  if ('serviceWorker' in navigator && !MODO_IMPRIMIR && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js');
+  }
 })();
 </script>
+</body>
+</html>

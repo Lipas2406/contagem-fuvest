@@ -1,7 +1,7 @@
 {
-  "name": "Contagem Fuvest",
-  "short_name": "Fuvest",
-  "description": "Blocos, metas e divida do cronograma de Medicina ate a 1a fase.",
+  "name": "Guia de Química",
+  "short_name": "Química",
+  "description": "As questões das listas de Química com as respostas, e a marcação do que já sabe.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,8 +10,23 @@
   "theme_color": "#16323C",
   "lang": "pt-BR",
   "icons": [
-    { "src": "./icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
