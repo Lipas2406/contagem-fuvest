@@ -4,11 +4,12 @@
 // do app mudando de vez, ela veria o app velho sem entender. O nome do cache mudou para o navegador
 // apagar o antigo na ativacao.
 
-var CACHE = 'guia-quimica-v1';
+var CACHE = 'guia-v2';
 var ARQUIVOS = [
   './',
   './index.html',
   './questoes.js',
+  './anatomia.js',
   './manifest.json',
   './icone-192.png',
   './icone-512.png'
