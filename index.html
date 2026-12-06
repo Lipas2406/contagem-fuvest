@@ -47,6 +47,18 @@
     min-height:38px; border-radius:9px; cursor:pointer; transition:background .15s ease-out, color .15s ease-out; }
   .materias button[aria-pressed=true] { background:var(--sup); color:var(--tinta); box-shadow:var(--sombra); }
   .materias button .pil { font-size:11px; font-weight:500; opacity:.75; margin-left:4px; }
+  /* 4 matérias (06/12): o botão vira coluna (ícone, nome, contagem) para caber em 360 px */
+  .materias.muitas button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    font-size:12px; line-height:1.15; padding:5px 2px; min-height:56px; }
+  .materias.muitas button .ic { font-size:18px; line-height:1.1; }
+  .materias.muitas button .pil { margin:0; font-size:10.5px; }
+  /* a imagem do slide do professor, dentro da resposta (aulas que vieram em PowerPoint); toque amplia */
+  .slide { margin:8px 0 10px; }
+  .slide img { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--borda); background:#fff; cursor:zoom-in; }
+  .zoom { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.94); display:grid; place-items:center; padding:10px; }
+  .zoom img { max-width:100%; max-height:100%; border-radius:6px; background:#fff; }
+  .zoom button { position:absolute; top:max(10px, env(safe-area-inset-top)); right:10px; width:44px; height:44px; border-radius:50%;
+    border:0; background:rgba(255,255,255,.16); color:#fff; font-size:22px; cursor:pointer; }
   .tag.pag { border:1px solid var(--borda); color:var(--suave); }
   .filtros { display:flex; gap:6px; padding:8px 0 0; }
   .filtros button { border:0; background:transparent; color:var(--suave); font:inherit; font-size:13px; padding:6px 8px;
@@ -111,6 +123,7 @@
   /* Impressão (os PDFs): tudo aberto, sem botões, preto e branco legível. */
   body.imprimir header, body.imprimir footer, body.imprimir .ver, body.imprimir .marcas, body.imprimir .filtros, body.imprimir .recibo { display:none !important; }
   body.imprimir .resp { display:block !important; }
+  body.imprimir .slide img { width:auto; max-width:70%; max-height:7cm; cursor:default; }
   body.imprimir .q { box-shadow:none; border:1px solid #ccc; border-left:4px solid #888; break-inside:avoid; }
   body.imprimir .capa { display:block; }
   .capa { display:none; margin:6px 0 10px; }
@@ -156,6 +169,8 @@
 
 <script src="./questoes.js"></script>
 <script src="./anatomia.js"></script>
+<script src="./genetica.js"></script>
+<script src="./estatistica.js"></script>
 <script>
 (function () {
   'use strict';
@@ -165,7 +180,7 @@
   G.assuntos.forEach(function (a) { a.materia = a.materia || 'Química'; a.listas.forEach(function (l) { l.assunto = a; LISTAS.push(l); }); });
   var MATERIAS = [];
   G.assuntos.forEach(function (a) { if (MATERIAS.indexOf(a.materia) < 0) MATERIAS.push(a.materia); });
-  var ICONE = { 'Química': '⚗️', 'Anatomia': '🦴' };
+  var ICONE = { 'Química': '⚗️', 'Anatomia': '🦴', 'Genética': '🧬', 'Estatística': '📊' };
   function listasDa(mat) { return LISTAS.filter(function (l) { return l.assunto.materia === mat; }); }
   var CURTO = { AB: 'Ácidos e bases', SO: 'Sais e óxidos', PR: 'Precipitação', OX: 'Oxirredução' };
   var EST = { errei: { ic: '×', t: 'Errei' }, olhou: { ic: '◐', t: 'Acertei olhando' }, sabe: { ic: '●', t: 'Acertei sem olhar' } };
@@ -201,10 +216,12 @@
       '<div class="q-top"><span class="q-num">' + q.n + '</span><span class="q-ic" aria-hidden="true">' + ic + '</span>' +
       '<div class="q-t">' + esc(q.t) + (q.oral ? '<span class="tag oral">🎤 oral</span>' : '') +
       (q.gab ? '<span class="tag gab">gabarito ' + q.gab + '</span>' : '') +
-      (q.p ? '<span class="tag pag">📄 slide p. ' + q.p + '</span>' : '') + '</div></div>' +
+      (q.p ? '<span class="tag pag">' + (l.img ? '🖼 slide ' : '📄 slide p. ') + q.p + '</span>' : '') + '</div></div>' +
       '<button class="ver" data-a="ver">Tente responder. Depois toque para ver a resposta</button>' +
       '<div class="resp">' + tabelaHTML(q.tab) + q.r.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
       (q.cuidado ? '<p class="cuidado">' + esc(q.cuidado) + '</p>' : '') +
+      (l.img && q.p ? '<figure class="slide"><img loading="lazy" decoding="async" src="' + l.img + 's' + q.p + '.webp" alt="Slide ' + q.p +
+        ' da aula" data-zoom="1"></figure>' : '') +
       '<div class="marcas">' +
         ['errei', 'olhou', 'sabe'].map(function (m) {
           return '<button data-m="' + m + '" aria-pressed="' + (e === m) + '">' + EST[m].ic + ' ' + EST[m].t + '</button>';
@@ -237,10 +254,12 @@
       '<span><b>' + c.sabe + '</b> de ' + c.total + ' sem olhar</span>' +
       '<span>◐ ' + c.olhou + '</span><span>× ' + c.errei + '</span>' +
       '<span>🎤 ' + c.fala + ' de ' + c.orais + ' orais</span>';
-    document.getElementById('materias').innerHTML = MATERIAS.length < 2 ? '' : MATERIAS.map(function (m) {
+    var elMat = document.getElementById('materias');
+    elMat.classList.toggle('muitas', MATERIAS.length > 2);
+    elMat.innerHTML = MATERIAS.length < 2 ? '' : MATERIAS.map(function (m) {
       var cm = contar(listasDa(m));
-      return '<button data-mat="' + m + '" aria-pressed="' + (D.mat === m) + '">' + (ICONE[m] || '') + ' ' + m +
-        '<span class="pil">' + cm.sabe + '/' + cm.total + '</span></button>';
+      return '<button data-mat="' + m + '" aria-pressed="' + (D.mat === m) + '"><span class="ic">' + (ICONE[m] || '') + '</span> <span class="nm">' + m +
+        '</span><span class="pil">' + cm.sabe + '/' + cm.total + '</span></button>';
     }).join('');
     document.getElementById('sub').textContent = D.mat;
     var abas = listasDa(D.mat).map(function (l) {
@@ -331,7 +350,26 @@
     });
   }
 
+  // o zoom do slide: toque na imagem abre por cima; fecha no ×, num toque, no Esc ou no voltar do Android
+  var zoomHist = false;
+  function abrirZoom(src, alt) {
+    fecharZoom(true);
+    var z = document.createElement('div'); z.className = 'zoom'; z.id = 'zoom';
+    z.innerHTML = '<img src="' + src + '" alt="' + esc(alt || '') + '"><button aria-label="Fechar a imagem">×</button>';
+    z.addEventListener('click', function () { fecharZoom(); });
+    document.body.appendChild(z);
+    try { history.pushState({ zoom: 1 }, ''); zoomHist = true; } catch (e) { zoomHist = false; }
+  }
+  function fecharZoom(semVoltar) {
+    var z = document.getElementById('zoom'); if (!z) return;
+    z.remove();
+    if (zoomHist && !semVoltar) { zoomHist = false; try { history.back(); } catch (e) {} }
+  }
+  window.addEventListener('popstate', function () { zoomHist = false; fecharZoom(true); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecharZoom(); });
+
   document.addEventListener('click', function (ev) {
+    if (ev.target.dataset && ev.target.dataset.zoom) { abrirZoom(ev.target.getAttribute('src'), ev.target.getAttribute('alt')); return; }
     var b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.mat) {
       if (b.dataset.mat === D.mat) return;
@@ -360,6 +398,7 @@
       l.questoes.forEach(function (q) { h += questaoHTML(l, q, true); });
     });
     document.getElementById('main').innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll('.slide img'), function (i) { i.loading = 'eager'; });   // no PDF a imagem tem de estar lá
   }
 
   if (MODO_IMPRIMIR) imprimir(MODO_IMPRIMIR); else desenhar();
